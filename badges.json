@@ -179349,9 +179349,10 @@
     "url": "https://x.com/BushiM_info/status/1687108559698632704?a=dv8SXJN3AAEzFN0jUtE&s=20",
     "note": "",
     "admin_note": "",
-    "is_lottery": true,
+    "is_lottery": false,
     "created_at": "2026-11-26T16:01:42.217Z",
-    "updated_at": "2026-11-26T16:01:42.217Z"
+    "updated_at": "2026-11-29T13:15:07.545Z",
+    "image_updated_at": "2026-11-29T13:15:07.545Z"
   },
   {
     "id": "9536",
@@ -179429,11 +179430,11 @@
     "url": "https://x.com/BushiM_info/status/1689645275768303616?a=fByfDsdQquLD3wf7IyU&s=20",
     "note": "",
     "admin_note": "",
-    "is_lottery": true,
+    "is_lottery": false,
     "noimg": false,
     "created_at": "2026-11-26T16:05:19.439Z",
-    "updated_at": "2026-11-26T16:14:37.871Z",
-    "image_updated_at": null
+    "updated_at": "2026-11-29T13:15:07.545Z",
+    "image_updated_at": "2026-11-29T13:15:07.545Z"
   },
   {
     "id": "9540",
@@ -179488,11 +179489,11 @@
     "url": "https://x.com/BushiM_info/status/1692181992278823111?a=qSawftMiSKxTTTDU4nA&s=20",
     "note": "",
     "admin_note": "",
-    "is_lottery": true,
+    "is_lottery": false,
     "noimg": false,
     "created_at": "2026-11-26T16:09:16.426Z",
-    "updated_at": "2026-11-26T16:13:32.829Z",
-    "image_updated_at": null
+    "updated_at": "2026-11-29T13:15:07.545Z",
+    "image_updated_at": "2026-11-29T13:15:07.545Z"
   },
   {
     "id": "9543",
@@ -179528,9 +179529,10 @@
     "url": "https://x.com/BushiM_info/status/1694718707518644361?a=2cjeVFdQiwoVLlQk0rw&s=20",
     "note": "",
     "admin_note": "",
-    "is_lottery": true,
+    "is_lottery": false,
     "created_at": "2026-11-26T16:13:18.629Z",
-    "updated_at": "2026-11-26T16:13:18.629Z"
+    "updated_at": "2026-11-29T13:15:07.545Z",
+    "image_updated_at": "2026-11-29T13:15:07.545Z"
   },
   {
     "id": "9545",
@@ -179547,11 +179549,11 @@
     "url": "https://x.com/BushiM_info/status/1694718707518644361?a=2cjeVFdQiwoVLlQk0rw&s=20",
     "note": "",
     "admin_note": "",
-    "is_lottery": true,
+    "is_lottery": false,
     "noimg": false,
     "created_at": "2026-11-26T16:15:21.913Z",
-    "updated_at": "2026-11-26T16:15:50.890Z",
-    "image_updated_at": null
+    "updated_at": "2026-11-29T13:15:07.545Z",
+    "image_updated_at": "2026-11-29T13:15:07.545Z"
   },
   {
     "id": "9546",
