@@ -3512,6 +3512,11 @@ const EXP_SIZE_TRANS={'56-58mm圓形':{'en':'56-58mm Circle'},'15.2cm圓形':{'e
 const EXP_CHARM_KEYS=['吊飾','掛飾','鑰匙圈','チャーム','ストラップ','キーホルダー','charm','strap','keychain'];
 function expNorm(s){return String(s==null?'':s).normalize('NFKC').toLowerCase().replace(/\s+/g,'');}
 function expIsCharm(b){const s=expNorm(b&&b.series);return !!s&&EXP_CHARM_KEYS.some(k=>s.includes(expNorm(k)));}
+// 圖片長寬比不是 1:1(有吊飾等配件的長方形圖)→ 不裁圓、完整顯示(同前台 detectImgUncut;正方形的圖一律照尺寸裁圓)
+function expLooksUncut(img){
+  const w=img&&img.naturalWidth, h=img&&img.naturalHeight; if(!w||!h) return false;
+  return Math.abs(w/h-1)>0.08;
+}
 function expBandColor(b){return EXP_BAND_COLORS[b]||'#888';}
 function expGetShortName(b){return b.short_event||(b.event&&b.event.length>10?b.event.slice(0,10)+'…':b.event)||'';}
 function expGetSizeName(size){return size;}
@@ -3614,10 +3619,10 @@ async function downloadExpGrid(){
       const col=i%COLS, row=Math.floor(i/COLS);
       const x=PAD+col*(CELL+GAP), y=curY+row*ITEM_H;
       const c=expBandColor(b.band);
-      const ir=isRound(b.size||'')&&!expIsCharm(b);
+      const img=imgMap[b.id];
+      const ir=isRound(b.size||'')&&!expIsCharm(b)&&!(img&&expLooksUncut(img));
       ctx.fillStyle='#fff'; ctx.beginPath(); ctx.roundRect(x,y,CELL,CELL,ir?CELL/2:8); ctx.fill();
       ctx.strokeStyle=c+'44'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.roundRect(x,y,CELL,CELL,ir?CELL/2:8); ctx.stroke();
-      const img=imgMap[b.id];
       if(img){
         ctx.save();
         if(ir){ctx.beginPath();ctx.arc(x+CELL/2,y+CELL/2,CELL/2-3,0,Math.PI*2);ctx.clip();ctx.drawImage(img,x+3,y+3,CELL-6,CELL-6);}
@@ -3769,6 +3774,7 @@ function renderExpCheckList(){
       <input type="checkbox" class="exp-item-cb" value="${i}" checked onchange="updateExpCheckedCount()" style="accent-color:#5a4fcf;cursor:pointer;flex-shrink:0;"/>
       <img crossorigin="anonymous" src="${EXP_IMG_BASE}${b.id}.${b.ext||'jpg'}?v=1"
         style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#f0f0f0;"
+        onload="if(expLooksUncut(this)){this.style.borderRadius='6px';this.style.objectFit='contain';}"
         onerror="this.style.opacity='0.3'"/>
       ${tagHtml}
       <span style="flex:1;min-width:0;">
