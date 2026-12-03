@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026/12/3",
+    "content": {
+      "zh": "【新增】\n・ガルパ10周年展 バンド活動（ライフ）メモリーズ！ グリッターキャラバッジコレクション（新增 8 張）\n【功能調整】\n・圓形徽章若附有吊飾等配件（圖片非正方形），縮圖會自動完整顯示，不再裁成圓形",
+      "ja": "【新規】\n・ガルパ10周年展 バンド活動（ライフ）メモリーズ！ グリッターキャラバッジコレクション（8枚追加）\n【機能調整】\n・ストラップなどの付属品がある丸型バッジ（画像が正方形でないもの）は、サムネイルを丸く切り抜かず全体を表示するようにしました",
+      "en": "【New】\n・BanG Dream! GBP 10th Anniversary Exhibition \"Band Life Memories!\" Glitter Character Badge Collection (8 added)\n【Feature Adjustments】\n・Round badges with attachments such as straps (non-square images) now show the full image in thumbnails instead of being cropped into a circle",
+      "ko": "【추가】\n・가루파 10주년전 밴드 라이프 메모리즈! 글리터 캐릭터 뱃지 컬렉션 (8장 추가)\n【기능 조정】\n・스트랩 등 부속품이 달린 원형 뱃지(정사각형이 아닌 이미지)는 썸네일을 원형으로 자르지 않고 전체를 표시하도록 했어요"
+    }
+  },
+  {
     "date": "2026/12/2",
     "content": {
       "zh": "【新增】\n・BanG Dream!×JOYSOUND Collaboration Campaign MyGO!!!!!・Ave Mujica（新增 10 張）\n・バンドリ！ ガールズバンドパーティ！ ねんどろいどぷらす 缶ストラップ（新增 25 張）\n【功能調整】\n（無）",
