@@ -803,7 +803,7 @@ tr.selected td{background:#f0effd !important;}
 <div class="modal-overlay" id="dupe-warn-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;">
   <div style="background:#fff;border-radius:12px;max-width:680px;width:92%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,0.2);">
     <div style="padding:1.1rem 1.4rem;border-bottom:1.5px solid #f0d878;background:#fffbe6;border-radius:12px 12px 0 0;">
-      <h3 style="margin:0;font-size:1.05rem;color:#8a6800;">⚠ 偵測到高度疑似重複</h3>
+      <h3 style="margin:0;font-size:1.05rem;color:#8a6800;" id="dupe-warn-title">⚠ 偵測到高度疑似重複</h3>
       <p style="margin:0.3rem 0 0;font-size:0.82rem;color:#777;" id="dupe-warn-subtitle">以下徽章的六個關鍵欄位完全相符</p>
     </div>
     <div id="dupe-warn-body" style="padding:1.1rem 1.4rem;overflow-y:auto;flex:1;font-size:0.88rem;"></div>
@@ -1233,19 +1233,91 @@ function clearDefaults(){
   });
 }
 
+// 批次上傳防呆(2026/12/12):找出「編號已存在、而且已經有圖」的項目——存下去會把舊圖換掉。
+// 已建檔但還沒圖(先建資料後補圖)的照常補圖,不算。判斷方式:有待同步的圖,或 R2 上查得到該檔(HEAD ≠ 404)。
+async function findBatchOverwrites(){
+  const cands = [];
+  batchItems.forEach((item,i)=>{
+    const b = badges.find(x=>x.id===item.id);
+    if(b) cands.push({item, badge:b, index:i});
+  });
+  if(!cands.length) return [];
+  showToast(`檢查 ${cands.length} 個既有編號是否已經有圖…`);
+  const out = [];
+  let k = 0;
+  async function worker(){
+    while(k < cands.length){
+      const c = cands[k++];
+      if(pendingImageUploads[c.badge.id]){ out.push({...c, why:'這筆有尚未同步的圖'}); continue; }
+      try{
+        const res = await fetch(IMG_BASE_URL + c.badge.id + '.' + (c.badge.ext||'jpg') + '?v=' + Date.now(), {method:'HEAD', cache:'no-store'});
+        if(res.status === 404) continue; // 還沒有圖 → 正常補圖
+        out.push({...c, why: res.ok ? '' : `無法確認是否已有圖(HTTP ${res.status}),保險起見列出`});
+      }catch(e){ out.push({...c, why:'無法確認是否已有圖(網路錯誤),保險起見列出'}); }
+    }
+  }
+  await Promise.all(Array.from({length:4}, worker));
+  return out.sort((a,b)=>a.index-b.index);
+}
+function showOverwriteWarning(list){
+  return new Promise(resolve=>{
+    const modal = document.getElementById('dupe-warn-modal');
+    const body = document.getElementById('dupe-warn-body');
+    const actions = document.getElementById('dupe-warn-actions');
+    document.getElementById('dupe-warn-title').textContent = '⚠ 這幾張會蓋掉既有徽章的圖片';
+    document.getElementById('dupe-warn-subtitle').textContent = `批次中有 ${list.length} 個編號已經有圖片，存下去會被換成這次的新圖`;
+    const imgBox = (label, src) => `<div style="text-align:center;font-size:0.7rem;color:#888;flex-shrink:0;">${label}<br><img src="${src}" crossorigin="anonymous" style="width:64px;height:64px;object-fit:cover;border-radius:50%;border:1px solid #ddd;background:#f5f4f0;" onerror="this.style.visibility='hidden'"/></div>`;
+    body.innerHTML = list.map(({item, badge, why})=>`
+      <div style="display:flex;gap:0.8rem;align-items:center;margin-bottom:0.7rem;padding-bottom:0.7rem;border-bottom:1px dashed #ddd;">
+        ${imgBox('現在的圖', IMG_BASE_URL + badge.id + '.' + (badge.ext||'jpg') + '?v=1')}
+        <div style="font-size:1.1rem;color:#c8501e;flex-shrink:0;">→</div>
+        ${imgBox('這次的圖', item.objectUrl || '')}
+        <div style="font-size:0.82rem;line-height:1.5;min-width:0;">
+          <strong style="color:#c8501e;">#${badge.id}</strong>　${badge.character||'(無角色)'}<br>
+          <span style="color:#666;">${badge.event||'(無活動)'}${badge.series?'　|　'+badge.series:''}</span>
+          ${why?`<br><span style="color:#b07800;font-size:0.75rem;">${why}</span>`:''}
+        </div>
+      </div>`).join('') + `
+      <div style="margin-top:0.4rem;padding:0.55rem;background:#f0fff4;border-left:3px solid #4caf50;border-radius:4px;font-size:0.78rem;color:#2a6a30;">
+        💡 常見原因：裁圖工具的流水號接到已經有圖的編號（例如背面圖被編成下一號）。背面請改從編輯視窗的「第二面」上傳。真的要換圖才按「確定覆蓋」。
+      </div>`;
+    actions.innerHTML = `
+      <button class="btn btn-secondary" data-act="cancel">取消，回去檢查</button>
+      <button class="btn btn-secondary" data-act="overwrite" style="color:#c8501e;border-color:#e8b8a0;">確定覆蓋（換圖）</button>
+      <button class="btn btn-primary" data-act="skip">略過這 ${list.length} 張，其他照常儲存</button>`;
+    modal.style.display = 'flex';
+    function handleClick(e){
+      const btn = e.target.closest('button[data-act]');
+      if(!btn) return;
+      modal.style.display = 'none';
+      actions.removeEventListener('click', handleClick);
+      resolve(btn.dataset.act);
+    }
+    actions.addEventListener('click', handleClick);
+  });
+}
+
 async function saveBatch(){
-  // 先檢查每個 item 是否有六欄位重複
+  // 防呆:先查有沒有會蓋掉既有圖片的編號
+  let skipIndices = new Set();
+  const overwrites = await findBatchOverwrites();
+  if(overwrites.length){
+    const choice = await showOverwriteWarning(overwrites);
+    if(choice==='cancel') return;
+    if(choice==='skip') overwrites.forEach(x=>skipIndices.add(x.index));
+    // overwrite: 照常存(換圖)
+  }
+  // 再檢查每個 item 是否有六欄位重複(已決定略過的不再檢查)
   const dupeChecks = batchItems.map((item,i)=>{
     const {objectUrl, isDupe, ...data} = item;
     const dupes = findSixFieldDupes(data, -1);
     return {item, dupes, index:i};
-  }).filter(x=>x.dupes.length>0);
+  }).filter(x=>x.dupes.length>0 && !skipIndices.has(x.index));
 
-  let skipIndices = new Set();
   if(dupeChecks.length>0){
     const choice = await showDupeWarning('batch', dupeChecks);
     if(choice==='cancel') return;
-    if(choice==='skip-dupes') skipIndices = new Set(dupeChecks.map(x=>x.index));
+    if(choice==='skip-dupes') dupeChecks.forEach(x=>skipIndices.add(x.index));
     // continue: 全部建檔
   }
 
@@ -1287,7 +1359,7 @@ async function saveBatch(){
   renderBatchGrid();
   let msg = `✓ 完成！新增 ${saved} 筆`;
   if(updated) msg += `，更新 ${updated} 筆`;
-  if(skipped) msg += `，跳過 ${skipped} 筆疑似重複（保留在批次區供檢視）`;
+  if(skipped) msg += `，跳過 ${skipped} 筆（保留在批次區供檢視）`;
   msg += `｜本次圖片已快取`;
   showToast(msg);
   if(skipped===0) setTimeout(()=>switchTab('list'),700);
@@ -2388,6 +2460,7 @@ function _badgeFeatureRow(b){
 function showDupeWarning(scenario, data){
   return new Promise(resolve=>{
     const modal = document.getElementById('dupe-warn-modal');
+    document.getElementById('dupe-warn-title').textContent = '⚠ 偵測到高度疑似重複'; // 防呆視窗共用同一個框,標題換回來
     const body = document.getElementById('dupe-warn-body');
     const actions = document.getElementById('dupe-warn-actions');
     const subtitle = document.getElementById('dupe-warn-subtitle');
