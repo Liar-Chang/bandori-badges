@@ -538,6 +538,32 @@ details.sidebar-section .filter-group{margin-top:0.35rem;}
 .detail-img-wrap{position:relative;}
 .detail-img{width:100%;aspect-ratio:1;object-fit:cover;background:#f5f4f0;display:block;}
 .detail-img.non-round{object-fit:contain;padding:12px;}
+/* 雙面徽章:正反面=翻面、光線變化(レンチキュラー)=淡入淡出 */
+.d-stage{position:relative;perspective:1400px;}
+.d-stage.has2{cursor:pointer;}
+.d-stage.has2:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;}
+.d-flipper{position:relative;transform-style:preserve-3d;transition:transform 0.6s cubic-bezier(.2,.7,.2,1);}
+#d-img2{position:absolute;inset:0;width:100%;height:100%;}
+.d-stage.k-back .detail-img{backface-visibility:hidden;-webkit-backface-visibility:hidden;}
+.d-stage.k-back #d-img2{transform:rotateY(180deg);}
+.d-stage.k-back.show2 .d-flipper{transform:rotateY(180deg);}
+.d-stage.k-lenti .detail-img{transition:opacity 0.5s ease;}
+.d-stage.k-lenti #d-img2{opacity:0;}
+.d-stage.k-lenti.show2 #d-img2{opacity:1;}
+.d-stage.k-lenti.show2 #d-img{opacity:0;}
+.d-stage.no-anim .d-flipper,.d-stage.no-anim .detail-img{transition:none !important;}
+.d-sides{display:flex;flex-direction:column;align-items:center;gap:0.4rem;padding:0.7rem 0 0;}
+.d-sides[hidden]{display:none;}
+.d-side-hint{font-size:0.72rem;color:var(--muted);}
+.d-side-tabs{display:flex;justify-content:center;gap:0.6rem;}
+.d-side-tab{display:flex;flex-direction:column;align-items:center;gap:0.2rem;border:2px solid transparent;background:none;border-radius:12px;padding:0.25rem 0.35rem;cursor:pointer;font-family:inherit;font-size:0.72rem;color:var(--muted);}
+.d-side-tab img{width:44px;height:44px;border-radius:50%;object-fit:cover;display:block;background:#f5f4f0;}
+.d-side-tab[aria-selected="true"]{border-color:var(--accent);color:var(--accent);font-weight:700;}
+.d-tilt{font-family:inherit;font-size:0.72rem;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:0.3rem 0.6rem;cursor:pointer;}
+.d-tilt[hidden]{display:none;}
+.d-tilt.on{border-color:var(--accent);color:var(--accent);}
+.side2-tag{position:absolute;bottom:5px;left:5px;z-index:2;background:var(--accent);color:#fff;font-size:0.62rem;line-height:1.5;padding:0.05rem 0.45rem;border-radius:999px;pointer-events:none;white-space:nowrap;}
+@media (prefers-reduced-motion:reduce){.d-flipper,.d-stage.k-lenti .detail-img{transition:none;}}
 .detail-close{position:absolute;top:0.75rem;right:0.75rem;width:34px;height:34px;border-radius:50%;
   background:#0005;border:none;color:#fff;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
 .detail-body{padding:1.5rem;}
@@ -989,8 +1015,22 @@ body.batch-mode .btn-batch-toggle{background:var(--accent);color:#fff;border-col
 <div class="detail-overlay" id="detail-overlay" onclick="maybeClose(event)">
   <div class="detail-modal" id="detail-modal">
     <div class="detail-img-wrap">
-      <img id="d-img" class="detail-img" src="" alt=""/>
+      <div class="d-stage" id="d-stage">
+        <div class="d-flipper">
+          <img id="d-img" class="detail-img" src="" alt=""/>
+          <img id="d-img2" class="detail-img" src="" alt="" style="display:none"/>
+        </div>
+      </div>
       <button class="detail-close" onclick="closeDetail()">✕</button>
+    </div>
+    <!-- 雙面徽章:正面/背面(或兩種角度)切換 -->
+    <div class="d-sides" id="d-sides" hidden>
+      <div class="d-side-hint" id="d-side-hint"></div>
+      <div class="d-side-tabs" role="tablist">
+        <button type="button" class="d-side-tab" role="tab" id="d-side-t0" onclick="setDetailSide(0)"><img id="d-side-th0" crossorigin="anonymous" alt=""/><span id="d-side-l0"></span></button>
+        <button type="button" class="d-side-tab" role="tab" id="d-side-t1" onclick="setDetailSide(1)"><img id="d-side-th1" crossorigin="anonymous" alt=""/><span id="d-side-l1"></span></button>
+      </div>
+      <button type="button" class="d-tilt" id="d-tilt" hidden onclick="toggleDetailTilt()"></button>
     </div>
     <div class="detail-body">
       <div class="detail-band-tag" id="d-band"></div>
@@ -1151,6 +1191,10 @@ const SEEKING_IMG = 'seeking-badge.png';
 function isNoImgFlag(b){ return !!b && (b.noimg===true || b.noimg===1 || b.noimg==='1'); }
 function imgUrl(b){ return isNoImgFlag(b) ? SEEKING_IMG : (IMG_BASE_URL + (b.id) + '.' + (b.ext || 'jpg') + '?v=1'); }
 function isNoImg(b){ return _noImgIds.has(b.id) || isNoImgFlag(b); }
+// 雙面徽章:第二張圖(背面 / 光線變化的另一種樣式)。img2 = R2 檔名(同系列可多筆共用同一張背面),img2_kind = 'back' | 'lenticular'
+function hasImg2(b){ return !!(b && b.img2 && !isNoImgFlag(b)); }
+function img2Kind(b){ return b && b.img2_kind === 'lenticular' ? 'lenticular' : 'back'; }
+function img2Url(b){ return IMG_BASE_URL + b.img2 + '?v=' + (b.img2_at ? (Date.parse(b.img2_at) || 1) : 1); }
 // 當 onerror 持續觸發時，若「隱藏無圖徽章」為勾選，debounce 重新套用篩選
 let _noImgRefreshTimer = null;
 function _maybeRefreshHideNoImg(){
@@ -1234,6 +1278,7 @@ function onBadgeImgLoad(el, id, kind){
     el.classList.toggle('non-round', !round); el.style.borderRadius = round ? '50%' : '';
   } else if(kind === 'detail'){
     el.className = round ? 'detail-img' : 'detail-img non-round';
+    const i2 = document.getElementById('d-img2'); if(i2) i2.className = el.className; // 第二面跟正面同形狀
   } else if(kind === 'tbl'){
     el.classList.toggle('non-round', !round);
   } else if(kind === 'mini'){
@@ -1994,6 +2039,7 @@ function renderGrid(list){
         <div class="no-img" style="display:none;color:${CHAR_COLORS[b.character]||CHAR_COLORS.default}">🎵</div>
         ${_isNew?'<div class="new-tag">NEW</div>':''}
         ${b.is_lottery?`<div class="lottery-tag" style="position:absolute;bottom:5px;right:5px;z-index:2;background:rgba(0,0,0,0.55);color:#ffd700;font-size:0.8rem;padding:0.1rem 0.3rem;border-radius:4px;pointer-events:none;" title="抽獎取得">🎲</div>`:''}
+        ${hasImg2(b)?`<div class="side2-tag">${img2Kind(b)==='lenticular'?'✦ '+L.side2TagLenti:'⟲ '+L.side2TagBack}</div>`:''}
       </div>
       <div class="badge-info">
         <div class="badge-plate">No.${String(b.id).padStart(4,'0')}</div>
@@ -2038,6 +2084,7 @@ function openDetail(idx){
   dImg.onload=function(){ onBadgeImgLoad(this, b.id, 'detail'); };
   dImg.style.display='block';
   dImg.className = showAsRound(b) ? 'detail-img' : 'detail-img non-round';
+  setupDetailSides(b);
   document.getElementById('d-band').textContent=getBandName(b.band,currentLang)||'—';
   document.getElementById('d-band').style.cssText=`background:${c}20;color:${c}`;
   document.getElementById('d-char').textContent=getCharName(b.character,currentLang)||'—';
@@ -2114,7 +2161,71 @@ function _detailCol(){
 }
 
 function maybeClose(e){if(e.target===document.getElementById('detail-overlay'))closeDetail();}
-function closeDetail(){document.getElementById('detail-overlay').classList.remove('active');}
+function closeDetail(){stopDetailTilt();document.getElementById('detail-overlay').classList.remove('active');}
+/* 雙面徽章:詳細頁切換正面/背面(翻面)或兩種角度(淡入淡出);卡片只標角標,不在卡片上切換 */
+let _detailSide = 0, _tiltOn = false, _tiltState = 0;
+function setupDetailSides(b){
+  const stage = document.getElementById('d-stage'), i2 = document.getElementById('d-img2'), sides = document.getElementById('d-sides');
+  stopDetailTilt();
+  stage.classList.add('no-anim'); // 換筆時直接回正面,不播翻回去的動畫
+  stage.classList.remove('show2','k-back','k-lenti','has2');
+  stage.removeAttribute('tabindex'); stage.removeAttribute('role'); stage.removeAttribute('aria-label');
+  stage.onclick = null; stage.onkeydown = null;
+  _detailSide = 0;
+  if(!hasImg2(b)){
+    i2.style.display = 'none'; i2.removeAttribute('src'); sides.hidden = true;
+  } else {
+    const L = LANGS[currentLang] || LANGS['zh-TW'];
+    const lenti = img2Kind(b) === 'lenticular';
+    stage.classList.add(lenti ? 'k-lenti' : 'k-back', 'has2');
+    i2.crossOrigin = 'anonymous'; i2.src = img2Url(b); i2.style.display = 'block';
+    i2.className = document.getElementById('d-img').className;
+    i2.onerror = function(){ this.style.display = 'none'; sides.hidden = true; stage.classList.remove('has2','show2','k-back','k-lenti'); stage.onclick = null; };
+    const hint = lenti ? L.side2HintLenti : L.side2HintBack;
+    stage.tabIndex = 0; stage.setAttribute('role','button'); stage.setAttribute('aria-label', hint);
+    stage.onclick = () => setDetailSide(1 - _detailSide);
+    stage.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); setDetailSide(1 - _detailSide); } };
+    document.getElementById('d-side-hint').textContent = hint;
+    document.getElementById('d-side-l0').textContent = lenti ? L.sideA : L.sideFront;
+    document.getElementById('d-side-l1').textContent = lenti ? L.sideB : L.sideBack;
+    document.getElementById('d-side-th0').src = imgUrl(b);
+    document.getElementById('d-side-th1').src = img2Url(b);
+    const tilt = document.getElementById('d-tilt');
+    tilt.hidden = !(lenti && canTilt()); tilt.textContent = L.tiltOff;
+    sides.hidden = false;
+    setDetailSide(0);
+  }
+  void stage.offsetWidth; stage.classList.remove('no-anim');
+}
+function setDetailSide(i){
+  _detailSide = i;
+  document.getElementById('d-stage').classList.toggle('show2', i === 1);
+  [0,1].forEach(k => document.getElementById('d-side-t' + k).setAttribute('aria-selected', String(k === i)));
+}
+// 光線變化款:手機左右傾斜切換(超過 ±10° 才換,避免抖動);只在觸控裝置顯示按鈕
+function canTilt(){ return typeof DeviceOrientationEvent !== 'undefined' && !!window.matchMedia && matchMedia('(pointer:coarse)').matches; }
+function _onDetailTilt(e){
+  const g = e.gamma; if(g == null) return;
+  if(_tiltState === 0 && g > 10){ _tiltState = 1; setDetailSide(1); }
+  else if(_tiltState === 1 && g < -10){ _tiltState = 0; setDetailSide(0); }
+}
+function stopDetailTilt(){
+  if(_tiltOn){ window.removeEventListener('deviceorientation', _onDetailTilt); _tiltOn = false; }
+  const t = document.getElementById('d-tilt');
+  if(t){ t.classList.remove('on'); t.textContent = (LANGS[currentLang] || LANGS['zh-TW']).tiltOff; }
+}
+async function toggleDetailTilt(){
+  const L = LANGS[currentLang] || LANGS['zh-TW'], t = document.getElementById('d-tilt');
+  if(_tiltOn){ stopDetailTilt(); return; }
+  try{
+    if(typeof DeviceOrientationEvent.requestPermission === 'function'){
+      const r = await DeviceOrientationEvent.requestPermission(); if(r !== 'granted') return;
+    }
+    _tiltState = _detailSide;
+    window.addEventListener('deviceorientation', _onDetailTilt);
+    _tiltOn = true; t.classList.add('on'); t.textContent = L.tiltOn;
+  }catch(err){ t.textContent = L.tiltNA; }
+}
 /* 改版補:詳細頁在目前篩選結果內翻頁(含鍵盤 ←/→/Esc) */
 function navDetail(dir){
   if(!currentFiltered.length) return;
@@ -2389,6 +2500,8 @@ const LANGS = {
     noFilter:'請選擇篩選條件', noResult:'找不到符合的徽章',
     filterTip:'點選樂團,開始翻閱圖鑑', filterSub:'也可以用上方搜尋或左側進階篩選', moreBands:'更多 ▾', lessBands:'收合 ▴', tocCollected:'已蒐集',
     pillFilter:'篩選', pillUnit:'枚', sheetTitle:'進階篩選', sheetApply:'顯示 {n} 枚',
+    side2TagBack:'正反面', side2TagLenti:'2 種樣式', sideFront:'正面', sideBack:'背面', sideA:'角度 A', sideB:'角度 B',
+    side2HintBack:'點圖片翻面', side2HintLenti:'點圖片切換角度', tiltOff:'📱 傾斜手機切換', tiltOn:'📱 傾斜中（再點一下關閉）', tiltNA:'這台裝置不支援傾斜感應',
     prevBadge:'上一個', nextBadge:'下一個', cmdReset:'重置', optionsTitle:'顯示選項', tocOthers:'其他章節',
     reset:'重置所有篩選',
     dlSeries:'版本/工藝', dlYear:'發售日期', dlEvent:'活動/商品',
@@ -2435,6 +2548,8 @@ const LANGS = {
     noFilter:'フィルターを選択してください', noResult:'該当するバッジが見つかりません',
     filterTip:'バンドを選んで図鑑をめくろう', filterSub:'上の検索や左の詳細フィルターも使えます', moreBands:'もっと ▾', lessBands:'たたむ ▴', tocCollected:'収集済み',
     pillFilter:'絞り込み', pillUnit:'件', sheetTitle:'詳細フィルター', sheetApply:'{n}件を表示',
+    side2TagBack:'裏面あり', side2TagLenti:'2種の絵柄', sideFront:'表', sideBack:'裏', sideA:'角度A', sideB:'角度B',
+    side2HintBack:'画像をタップで裏返す', side2HintLenti:'画像をタップで角度を切り替え', tiltOff:'📱 スマホを傾けて切り替え', tiltOn:'📱 傾け中（もう一度タップで終了）', tiltNA:'この端末は傾きセンサーに対応していません',
     prevBadge:'前へ', nextBadge:'次へ', cmdReset:'リセット', optionsTitle:'表示オプション', tocOthers:'その他の章',
     reset:'フィルターをリセット',
     dlSeries:'バージョン/工芸', dlYear:'発売日', dlEvent:'イベント/商品',
@@ -2481,6 +2596,8 @@ const LANGS = {
     noFilter:'Please select a filter', noResult:'No badges found',
     filterTip:'Pick a band to start browsing', filterSub:'Or use the search box and side filters', moreBands:'More ▾', lessBands:'Less ▴', tocCollected:'collected',
     pillFilter:'Filter', pillUnit:'', sheetTitle:'Filters', sheetApply:'Show {n} badges',
+    side2TagBack:'Front & back', side2TagLenti:'2 looks', sideFront:'Front', sideBack:'Back', sideA:'Angle A', sideB:'Angle B',
+    side2HintBack:'Tap the image to flip', side2HintLenti:'Tap the image to switch angle', tiltOff:'📱 Tilt your phone to switch', tiltOn:'📱 Tilting (tap again to stop)', tiltNA:'This device has no tilt sensor',
     prevBadge:'Prev', nextBadge:'Next', cmdReset:'Reset', optionsTitle:'Display options', tocOthers:'Other chapters',
     reset:'Reset All Filters',
     dlSeries:'Version/Craft', dlYear:'Release Date', dlEvent:'Event/Product',
@@ -2527,6 +2644,8 @@ const LANGS = {
     noFilter:'필터를 선택해 주세요', noResult:'해당하는 뱃지가 없습니다',
     filterTip:'밴드를 선택해 도감을 펼쳐보세요', filterSub:'상단 검색이나 좌측 상세 필터도 사용 가능', moreBands:'더 보기 ▾', lessBands:'접기 ▴', tocCollected:'수집',
     pillFilter:'필터', pillUnit:'개', sheetTitle:'상세 필터', sheetApply:'{n}개 표시',
+    side2TagBack:'앞뒷면', side2TagLenti:'2가지 도안', sideFront:'앞면', sideBack:'뒷면', sideA:'각도 A', sideB:'각도 B',
+    side2HintBack:'이미지를 탭하면 뒤집기', side2HintLenti:'이미지를 탭하면 각도 전환', tiltOff:'📱 휴대폰을 기울여 전환', tiltOn:'📱 기울이는 중 (다시 탭하면 종료)', tiltNA:'이 기기는 기울기 센서를 지원하지 않습니다',
     prevBadge:'이전', nextBadge:'다음', cmdReset:'초기화', optionsTitle:'표시 옵션', tocOthers:'기타 챕터',
     reset:'전체 필터 초기화',
     dlSeries:'버전/공예', dlYear:'발매일', dlEvent:'이벤트/상품',

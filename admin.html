@@ -121,6 +121,10 @@ tr:hover td{background:#fafafa;}
 .modal-thumb{width:90px;height:90px;border-radius:50%;border:2px solid #e0e0e0;object-fit:cover;background:#f0eff8;display:block;}
 .modal-thumb-overlay{position:absolute;inset:0;border-radius:50%;background:#0005;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.2s;cursor:pointer;font-size:0.7rem;color:#fff;font-weight:600;text-align:center;}
 .modal-thumb-wrap:hover .modal-thumb-overlay{opacity:1;}
+/* 雙面徽章:第二面(背面 / 光線變化) */
+.modal-img2-box{display:flex;align-items:center;gap:1rem;margin:-0.4rem 0 1.25rem;padding:0.7rem 0.8rem;border:1px dashed #d8d6f0;border-radius:10px;background:#fbfaff;}
+.modal-img2-box .modal-thumb-wrap,.modal-img2-box .modal-thumb,.modal-img2-box .modal-no-img{width:64px;height:64px;}
+.modal-img2-box .btn{padding:0.25rem 0.65rem;font-size:0.75rem;}
 .modal-no-img{width:90px;height:90px;border-radius:50%;border:2px dashed #c0bef0;background:#f8f7ff;display:flex;align-items:center;justify-content:center;font-size:1.8rem;cursor:pointer;transition:border 0.15s;}
 .modal-no-img:hover{border-color:#5a4fcf;}
 
@@ -619,6 +623,30 @@ tr.selected td{background:#f0effd !important;}
         <div style="font-size:0.78rem;color:#aaa;margin-bottom:0.3rem;">圖片路徑</div>
         <code id="modal-path" style="font-size:0.8rem;color:#5a4fcf;"></code>
         <div style="font-size:0.72rem;color:#c0bef0;margin-top:0.3rem;">點擊圓圈可上傳本機圖片預覽</div>
+      </div>
+    </div>
+    <!-- 雙面徽章:第二面(背面 / 光線變化的另一種樣式);R2 檔名 = <編號>_b.<副檔名> -->
+    <div class="modal-img2-box">
+      <input type="file" id="modal-img2-input" accept="image/*" style="display:none" onchange="onModalImg2Select(event)"/>
+      <div class="modal-thumb-wrap" onclick="document.getElementById('modal-img2-input').click()">
+        <img class="modal-thumb" id="modal-thumb2" crossorigin="anonymous" src="" alt="" style="display:none"/>
+        <div class="modal-no-img" id="modal-no-img2" style="font-size:1.2rem;color:#9a96d8;">＋</div>
+        <div class="modal-thumb-overlay">上傳<br>第二面</div>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:0.8rem;font-weight:600;color:#555;margin-bottom:0.3rem;">第二面 <span style="font-weight:400;color:#aaa;font-size:0.72rem;">（一般徽章留空就好）</span></div>
+        <div style="display:flex;gap:0.9rem;flex-wrap:wrap;font-size:0.8rem;margin-bottom:0.4rem;">
+          <label style="cursor:pointer;"><input type="radio" name="f-img2-kind" id="f-img2-kind-back" value="back" checked/> 背面（前台翻面）</label>
+          <label style="cursor:pointer;"><input type="radio" name="f-img2-kind" id="f-img2-kind-lenti" value="lenticular"/> 光線變化（前台淡入淡出）</label>
+        </div>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" onclick="img2ImportFromId()">從其他編號匯入</button>
+          <button type="button" class="btn btn-secondary" id="img2-clear-btn" onclick="img2Clear()">移除第二面</button>
+        </div>
+        <label style="display:flex;gap:0.35rem;align-items:center;font-size:0.76rem;color:#666;margin-top:0.45rem;cursor:pointer;">
+          <input type="checkbox" id="f-img2-share"/> 儲存時，同「活動/商品」＋同「版本/工藝」的其他徽章也套用這張（共用背面）
+        </label>
+        <div id="modal-path2" style="font-size:0.72rem;color:#5a4fcf;margin-top:0.25rem;font-family:monospace;"></div>
       </div>
     </div>
     <div class="form-grid">
@@ -1570,7 +1598,7 @@ function renderList(){
           ${pendingImageUploads[b.id]?`<button class="thumb-clear-btn" title="取消這次換圖（還原成上傳前）" onclick="event.stopPropagation();clearListImg(${ri})">✕</button>`:''}
         </div>
       </td>
-      <td>${b.band==='夢ノ結唱'?'<span title="夢ノ結唱(獨立計畫)" style="margin-right:0.2rem;">✨</span>':''}<strong>#${b.id}</strong>${b.admin_note?` <span style="cursor:help;font-size:0.85rem;" title="🔒 後台備註：&#10;${b.admin_note.replace(/"/g,'&quot;').replace(/\n/g,'&#10;')}">🔒</span>`:''}${b.is_lottery?' <span title="抽獎取得" style="font-size:0.85rem;">🎲</span>':''}${b.noimg?' <span title="無圖徵集中（募集中）" style="font-size:0.85rem;">🔍</span>':''}</td>
+      <td>${b.band==='夢ノ結唱'?'<span title="夢ノ結唱(獨立計畫)" style="margin-right:0.2rem;">✨</span>':''}<strong>#${b.id}</strong>${b.img2?` <span title="有第二面：${b.img2_kind==='lenticular'?'光線變化':'背面'}（${b.img2}）" style="font-size:0.78rem;color:#5a4fcf;cursor:help;">${b.img2_kind==='lenticular'?'✦':'⟲'}</span>`:''}${b.admin_note?` <span style="cursor:help;font-size:0.85rem;" title="🔒 後台備註：&#10;${b.admin_note.replace(/"/g,'&quot;').replace(/\n/g,'&#10;')}">🔒</span>`:''}${b.is_lottery?' <span title="抽獎取得" style="font-size:0.85rem;">🎲</span>':''}${b.noimg?' <span title="無圖徵集中（募集中）" style="font-size:0.85rem;">🔍</span>':''}</td>
       <td><span class="band-pill" style="background:${c}22;color:${c}">${b.band||'—'}</span></td>
       <td>${b.character||'—'}</td>
       <td onclick="event.stopPropagation()" style="min-width:140px;">
@@ -1935,6 +1963,7 @@ function openModal(idx=-1){
   const fcharSelClear=document.getElementById('f-character');
   if(fcharSelClear) delete fcharSelClear.dataset.multiValue;
   const b=idx>=0?badges[idx]:{};
+  resetModalImg2(idx>=0?b:null); // 雙面徽章:載入這筆的第二面
   // Reset local preview
   if(modalImgObjectUrl){URL.revokeObjectURL(modalImgObjectUrl);modalImgObjectUrl=null;}
   document.getElementById('modal-title').textContent=idx>=0?'編輯徽章':'新增徽章';
@@ -2029,6 +2058,73 @@ function closeModal(){
 }
 function maybeCloseModal(e){if(e.target===document.getElementById('modal'))closeModal();}
 let modalImgObjectUrl = null;
+
+/* ── 雙面徽章:單筆 modal 的第二面(背面 / 光線變化的另一種樣式) ──
+   資料欄位:img2 = R2 檔名(如 777_b.jpg;同系列可多筆共用同一個檔名)、img2_kind = 'back' | 'lenticular'、img2_at = 第二面更新時間(前台快取用)
+   上傳:pendingImageUploads 以「<編號>_b」為 key(標 side2:true),同步時跟一般圖一起 PUT 到 R2 → <編號>_b.<副檔名> */
+let modalImg2 = { key:'', file:null, ext:'', cleared:false, objUrl:null, sharers:[] };
+function resetModalImg2(b){
+  if(modalImg2.objUrl) URL.revokeObjectURL(modalImg2.objUrl);
+  modalImg2 = { key:(b&&b.img2)||'', file:null, ext:'', cleared:false, objUrl:null, sharers:[] };
+  document.getElementById(b&&b.img2_kind==='lenticular'?'f-img2-kind-lenti':'f-img2-kind-back').checked = true;
+  document.getElementById('f-img2-share').checked = false;
+  document.getElementById('modal-img2-input').value = '';
+  // 這筆有尚未同步的第二面 → 顯示本機那張
+  const pend = b && pendingImageUploads[`${b.id}_b`];
+  if(pend && pend.file && b.img2 === `${b.id}_b.${pend.ext}`) modalImg2.objUrl = URL.createObjectURL(pend.file);
+  renderModalImg2();
+}
+function renderModalImg2(){
+  const t=document.getElementById('modal-thumb2'), no=document.getElementById('modal-no-img2'), p=document.getElementById('modal-path2');
+  const src = modalImg2.objUrl || (modalImg2.key ? IMG_BASE_URL + modalImg2.key + '?v=1' : '');
+  if(src){
+    t.onerror=function(){ this.style.display='none'; no.style.display='flex'; };
+    t.src=src; t.style.display='block'; no.style.display='none';
+  } else { t.removeAttribute('src'); t.style.display='none'; no.style.display='flex'; }
+  const selfB = editingIdx>=0 ? badges[editingIdx] : null;
+  const sharedN = modalImg2.key ? badges.filter(x=>x!==selfB && x.img2===modalImg2.key).length : 0;
+  p.textContent = modalImg2.file ? `待上傳：${(document.getElementById('f-id').value.trim()||'編號')}_b.${modalImg2.ext}（按儲存後，同步時上傳）`
+    : modalImg2.key ? `${modalImg2.key}${sharedN?`（另有 ${sharedN} 筆共用這張）`:''}` : '';
+  document.getElementById('img2-clear-btn').style.display = (modalImg2.key||modalImg2.file) ? '' : 'none';
+}
+function img2ExtOf(file){
+  const m=(file.name||'').toLowerCase().match(/\.(jpe?g|png|webp)$/);
+  if(m) return m[1]==='jpeg' ? 'jpg' : m[1];
+  return ({'image/png':'png','image/webp':'webp','image/jpeg':'jpg'})[file.type] || 'jpg';
+}
+function setModalImg2File(file, ext){
+  if(modalImg2.objUrl) URL.revokeObjectURL(modalImg2.objUrl);
+  modalImg2.file=file; modalImg2.ext=ext; modalImg2.cleared=false; modalImg2.objUrl=URL.createObjectURL(file);
+  renderModalImg2();
+}
+function onModalImg2Select(e){ const f=e.target.files[0]; if(!f) return; setModalImg2File(f, img2ExtOf(f)); }
+// 把另一筆徽章的圖複製過來當第二面(例:光線變化款原本拆成兩筆建檔,合併用)
+async function img2ImportFromId(){
+  const ans = prompt('要拿哪一筆徽章的圖當這筆的第二面？輸入編號（例：1841）\n（會複製一份過來；原本那筆要不要刪，之後自己決定）');
+  if(ans===null) return;
+  const sid = ans.trim().replace(/^#/,'');
+  const sb = badges.find(x=>String(x.id)===sid);
+  if(!sb){ showToast('找不到 #'+sid); return; }
+  try{
+    const pend = pendingImageUploads[sb.id];
+    let file, ext = sb.ext || 'jpg';
+    if(pend && pend.file){ file = pend.file; ext = pend.ext || ext; }
+    else {
+      const res = await fetch(IMG_BASE_URL + sb.id + '.' + ext + '?v=1');
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      const blob = await res.blob();
+      file = new File([blob], `${sb.id}.${ext}`, {type: blob.type || 'image/jpeg'});
+    }
+    setModalImg2File(file, ext);
+    showToast(`已載入 #${sb.id} 的圖當第二面（記得按儲存）`);
+  }catch(e){ showToast(`✗ 讀取 #${sid} 的圖失敗：${e.message}`); }
+}
+function img2Clear(){
+  if(modalImg2.objUrl) URL.revokeObjectURL(modalImg2.objUrl);
+  modalImg2 = { key:'', file:null, ext:'', cleared:true, objUrl:null, sharers:[] };
+  document.getElementById('modal-img2-input').value='';
+  renderModalImg2();
+}
 
 function updateModalPath(){
   const id=document.getElementById('f-id').value||'001';
@@ -2381,6 +2477,14 @@ async function saveSingle(){
   }
   const now = new Date().toISOString();
   let modalImgPrev = null; // 編輯模式換圖時的換圖前狀態(給 ✕ 取消與首次上圖判斷)
+  // 雙面徽章:換第二面時,若這個檔名還有其他筆在共用,先確認(同一個檔會被覆蓋)
+  const _oldB = editingIdx>=0 ? badges[editingIdx] : null;
+  if(modalImg2.file){
+    const newKey = `${id}_b.${modalImg2.ext}`, oldKey = (_oldB && _oldB.img2) || '';
+    const sharers = badges.filter(x=>x!==_oldB && (x.img2===newKey || (oldKey.startsWith(`${id}_b.`) && x.img2===oldKey)));
+    if(sharers.length && !confirm(`第二面檔案 ${newKey} 目前有 ${sharers.length} 筆共用（${sharers.slice(0,8).map(x=>'#'+x.id).join('、')}${sharers.length>8?' …':''}），換圖後它們也會一起變成新圖。確定嗎？`)) return;
+    modalImg2.sharers = sharers;
+  }
   if(editingIdx>=0){
     badge.created_at = badges[editingIdx].created_at || now;
     badge.updated_at = now;
@@ -2405,6 +2509,29 @@ async function saveSingle(){
   // 有換圖則加入待推 GitHub 隊列
   if(modalImgChanged && modalImgFile){
     pendingImageUploads[badge.id] = modalImgPrev ? { file: modalImgFile, ext: badge.ext, prev: modalImgPrev } : { file: modalImgFile, ext: badge.ext };
+    updateSyncButtonLabel();
+  }
+  // 雙面徽章:寫入第二面欄位(表單重建 badge 物件,沒寫回就會被洗掉)
+  {
+    const kind = document.getElementById('f-img2-kind-lenti').checked ? 'lenticular' : 'back';
+    const k2 = `${badge.id}_b`;
+    if(modalImg2.file){
+      const newKey = `${k2}.${modalImg2.ext}`;
+      badge.img2 = newKey; badge.img2_kind = kind; badge.img2_at = now;
+      (modalImg2.sharers||[]).forEach(x=>{ x.img2 = newKey; x.img2_at = now; x.updated_at = now; });
+      pendingImageUploads[k2] = { file: modalImg2.file, ext: modalImg2.ext, side2: true };
+    } else if(modalImg2.key && !modalImg2.cleared){
+      badge.img2 = modalImg2.key; badge.img2_kind = kind; badge.img2_at = (_oldB && _oldB.img2_at) || now;
+    } else if(pendingImageUploads[k2] && !badges.some(x=>x!==badge && x.img2 && x.img2.startsWith(k2 + '.'))){
+      delete pendingImageUploads[k2]; // 移除第二面:還沒同步的那張也不用傳了
+    }
+    if(badge.img2 && document.getElementById('f-img2-share').checked){
+      const same = badges.filter(x=>x!==badge && x.event && x.event===badge.event && (x.series||'')===(badge.series||''));
+      if(same.length && confirm(`同「活動/商品」＋同「版本/工藝」還有 ${same.length} 筆，要一起套用這張第二面嗎？\n（${same.slice(0,10).map(x=>'#'+x.id+' '+(x.character||'')).join('、')}${same.length>10?' …':''}）`)){
+        same.forEach(x=>{ x.img2 = badge.img2; x.img2_kind = badge.img2_kind; x.img2_at = badge.img2_at; x.updated_at = now; });
+        setTimeout(()=>showToast(`第二面已套用到 ${same.length+1} 筆`), 50);
+      }
+    }
     updateSyncButtonLabel();
   }
   persist();renderList();closeModal();
@@ -3021,6 +3148,7 @@ async function syncToGitHub(){
         btn.textContent = '同步中... (以圖搜圖索引)';
         const idx = await loadImghashFromGH();   // 404 → 空索引;網路錯誤 → throw(跳過,避免把索引洗掉)
         for(const [id, u] of pendingEntries){
+          if(u.side2) continue; // 第二面(背面)不進以圖搜圖索引
           const b = badges.find(x=>String(x.id)===String(id));
           const h = await imghashCompute(u.file);
           idx.items[String(id)] = h + '|' + ((b&&b.image_updated_at)||'');
