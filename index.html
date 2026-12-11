@@ -562,7 +562,14 @@ details.sidebar-section .filter-group{margin-top:0.35rem;}
 .d-tilt{font-family:inherit;font-size:0.72rem;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px;padding:0.3rem 0.6rem;cursor:pointer;}
 .d-tilt[hidden]{display:none;}
 .d-tilt.on{border-color:var(--accent);color:var(--accent);}
-.side2-tag{position:absolute;bottom:5px;left:5px;z-index:2;background:var(--accent);color:#fff;font-size:0.62rem;line-height:1.5;padding:0.05rem 0.45rem;border-radius:999px;pointer-events:none;white-space:nowrap;}
+.side2-tag{position:absolute;bottom:5px;left:5px;z-index:2;background:var(--accent);color:#fff;font-size:0.66rem;line-height:1.5;padding:0.15rem 0.55rem;border-radius:999px;border:none;font-family:inherit;cursor:pointer;white-space:nowrap;}
+.side2-tag:hover{filter:brightness(1.15);}
+.side2-tag.on{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent);}
+/* 卡片上切換第二面:疊一張圖在主圖上(不動主圖,避免影響形狀判斷) */
+.badge-img-wrap .side2-card-img{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:1;transition:opacity 0.4s ease,transform 0.25s;}
+.badge-img-wrap.show2 .side2-card-img{opacity:1;}
+.badge-img-wrap.k-back .side2-card-img{transition:transform 0.25s;}
+.badge-card .badge-img-wrap.flip-out img{transform:scaleX(0) !important;transition:transform 0.16s ease-in !important;}
 @media (prefers-reduced-motion:reduce){.d-flipper,.d-stage.k-lenti .detail-img{transition:none;}}
 .detail-close{position:absolute;top:0.75rem;right:0.75rem;width:34px;height:34px;border-radius:50%;
   background:#0005;border:none;color:#fff;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
@@ -1195,6 +1202,29 @@ function isNoImg(b){ return _noImgIds.has(b.id) || isNoImgFlag(b); }
 function hasImg2(b){ return !!(b && b.img2 && !isNoImgFlag(b)); }
 function img2Kind(b){ return b && b.img2_kind === 'lenticular' ? 'lenticular' : 'back'; }
 function img2Url(b){ return IMG_BASE_URL + b.img2 + '?v=' + (b.img2_at ? (Date.parse(b.img2_at) || 1) : 1); }
+// 圖鑑卡片:點左下角「⟲ 正反面 / ✦ 2 種樣式」直接在卡片上切換(點卡片本身仍是展開,不受影響)
+function toggleCardSide(btn, id){
+  const b = _findBadge(id); if(!b || !hasImg2(b)) return;
+  const wrap = btn.closest('.badge-img-wrap'); if(!wrap) return;
+  const main = wrap.querySelector('img:not(.side2-card-img)'); if(!main) return;
+  const lenti = img2Kind(b) === 'lenticular';
+  if(!wrap.querySelector('.side2-card-img')){
+    const ov = document.createElement('img');
+    ov.className = main.className + ' side2-card-img';
+    ov.style.cssText = main.style.cssText;
+    ov.crossOrigin = 'anonymous'; ov.alt = ''; ov.src = img2Url(b);
+    ov.onerror = () => { ov.remove(); wrap.classList.remove('show2'); btn.remove(); };
+    main.after(ov);
+    wrap.classList.add(lenti ? 'k-lenti' : 'k-back');
+    void ov.offsetWidth;
+  }
+  const next = !wrap.classList.contains('show2');
+  btn.classList.toggle('on', next);
+  if(lenti){ wrap.classList.toggle('show2', next); return; }
+  // 背面:左右縮成一條線 → 換面 → 展開(像把徽章翻過來)
+  wrap.classList.add('flip-out');
+  setTimeout(() => { wrap.classList.toggle('show2', next); wrap.classList.remove('flip-out'); }, 170);
+}
 // 當 onerror 持續觸發時，若「隱藏無圖徽章」為勾選，debounce 重新套用篩選
 let _noImgRefreshTimer = null;
 function _maybeRefreshHideNoImg(){
@@ -2039,7 +2069,7 @@ function renderGrid(list){
         <div class="no-img" style="display:none;color:${CHAR_COLORS[b.character]||CHAR_COLORS.default}">🎵</div>
         ${_isNew?'<div class="new-tag">NEW</div>':''}
         ${b.is_lottery?`<div class="lottery-tag" style="position:absolute;bottom:5px;right:5px;z-index:2;background:rgba(0,0,0,0.55);color:#ffd700;font-size:0.8rem;padding:0.1rem 0.3rem;border-radius:4px;pointer-events:none;" title="抽獎取得">🎲</div>`:''}
-        ${hasImg2(b)?`<div class="side2-tag">${img2Kind(b)==='lenticular'?'✦ '+L.side2TagLenti:'⟲ '+L.side2TagBack}</div>`:''}
+        ${hasImg2(b)?`<button type="button" class="side2-tag" title="${L.side2CardTip}" onclick="event.stopPropagation();toggleCardSide(this,'${b.id}')">${img2Kind(b)==='lenticular'?'✦ '+L.side2TagLenti:'⟲ '+L.side2TagBack}</button>`:''}
       </div>
       <div class="badge-info">
         <div class="badge-plate">No.${String(b.id).padStart(4,'0')}</div>
@@ -2500,7 +2530,7 @@ const LANGS = {
     noFilter:'請選擇篩選條件', noResult:'找不到符合的徽章',
     filterTip:'點選樂團,開始翻閱圖鑑', filterSub:'也可以用上方搜尋或左側進階篩選', moreBands:'更多 ▾', lessBands:'收合 ▴', tocCollected:'已蒐集',
     pillFilter:'篩選', pillUnit:'枚', sheetTitle:'進階篩選', sheetApply:'顯示 {n} 枚',
-    side2TagBack:'正反面', side2TagLenti:'2 種樣式', sideFront:'正面', sideBack:'背面', sideA:'角度 A', sideB:'角度 B',
+    side2TagBack:'正反面', side2TagLenti:'2 種樣式', side2CardTip:'點這裡切換另一面', sideFront:'正面', sideBack:'背面', sideA:'角度 A', sideB:'角度 B',
     side2HintBack:'點圖片翻面', side2HintLenti:'點圖片切換角度', tiltOff:'📱 傾斜手機切換', tiltOn:'📱 傾斜中（再點一下關閉）', tiltNA:'這台裝置不支援傾斜感應',
     prevBadge:'上一個', nextBadge:'下一個', cmdReset:'重置', optionsTitle:'顯示選項', tocOthers:'其他章節',
     reset:'重置所有篩選',
@@ -2548,7 +2578,7 @@ const LANGS = {
     noFilter:'フィルターを選択してください', noResult:'該当するバッジが見つかりません',
     filterTip:'バンドを選んで図鑑をめくろう', filterSub:'上の検索や左の詳細フィルターも使えます', moreBands:'もっと ▾', lessBands:'たたむ ▴', tocCollected:'収集済み',
     pillFilter:'絞り込み', pillUnit:'件', sheetTitle:'詳細フィルター', sheetApply:'{n}件を表示',
-    side2TagBack:'裏面あり', side2TagLenti:'2種の絵柄', sideFront:'表', sideBack:'裏', sideA:'角度A', sideB:'角度B',
+    side2TagBack:'裏面あり', side2TagLenti:'2種の絵柄', side2CardTip:'タップでもう一方に切り替え', sideFront:'表', sideBack:'裏', sideA:'角度A', sideB:'角度B',
     side2HintBack:'画像をタップで裏返す', side2HintLenti:'画像をタップで角度を切り替え', tiltOff:'📱 スマホを傾けて切り替え', tiltOn:'📱 傾け中（もう一度タップで終了）', tiltNA:'この端末は傾きセンサーに対応していません',
     prevBadge:'前へ', nextBadge:'次へ', cmdReset:'リセット', optionsTitle:'表示オプション', tocOthers:'その他の章',
     reset:'フィルターをリセット',
@@ -2596,7 +2626,7 @@ const LANGS = {
     noFilter:'Please select a filter', noResult:'No badges found',
     filterTip:'Pick a band to start browsing', filterSub:'Or use the search box and side filters', moreBands:'More ▾', lessBands:'Less ▴', tocCollected:'collected',
     pillFilter:'Filter', pillUnit:'', sheetTitle:'Filters', sheetApply:'Show {n} badges',
-    side2TagBack:'Front & back', side2TagLenti:'2 looks', sideFront:'Front', sideBack:'Back', sideA:'Angle A', sideB:'Angle B',
+    side2TagBack:'Front & back', side2TagLenti:'2 looks', side2CardTip:'Tap to switch sides', sideFront:'Front', sideBack:'Back', sideA:'Angle A', sideB:'Angle B',
     side2HintBack:'Tap the image to flip', side2HintLenti:'Tap the image to switch angle', tiltOff:'📱 Tilt your phone to switch', tiltOn:'📱 Tilting (tap again to stop)', tiltNA:'This device has no tilt sensor',
     prevBadge:'Prev', nextBadge:'Next', cmdReset:'Reset', optionsTitle:'Display options', tocOthers:'Other chapters',
     reset:'Reset All Filters',
@@ -2644,7 +2674,7 @@ const LANGS = {
     noFilter:'필터를 선택해 주세요', noResult:'해당하는 뱃지가 없습니다',
     filterTip:'밴드를 선택해 도감을 펼쳐보세요', filterSub:'상단 검색이나 좌측 상세 필터도 사용 가능', moreBands:'더 보기 ▾', lessBands:'접기 ▴', tocCollected:'수집',
     pillFilter:'필터', pillUnit:'개', sheetTitle:'상세 필터', sheetApply:'{n}개 표시',
-    side2TagBack:'앞뒷면', side2TagLenti:'2가지 도안', sideFront:'앞면', sideBack:'뒷면', sideA:'각도 A', sideB:'각도 B',
+    side2TagBack:'앞뒷면', side2TagLenti:'2가지 도안', side2CardTip:'탭하여 다른 면으로 전환', sideFront:'앞면', sideBack:'뒷면', sideA:'각도 A', sideB:'각도 B',
     side2HintBack:'이미지를 탭하면 뒤집기', side2HintLenti:'이미지를 탭하면 각도 전환', tiltOff:'📱 휴대폰을 기울여 전환', tiltOn:'📱 기울이는 중 (다시 탭하면 종료)', tiltNA:'이 기기는 기울기 센서를 지원하지 않습니다',
     prevBadge:'이전', nextBadge:'다음', cmdReset:'초기화', optionsTitle:'표시 옵션', tocOthers:'기타 챕터',
     reset:'전체 필터 초기화',
