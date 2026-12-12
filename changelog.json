@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026/12/12",
+    "content": {
+      "zh": "【新增】\n・BanG Dream!　RAISE A SUILEN トレーディング缶バッジ Flower Garden ver.（新增 10 張）\n・BanG Dream!　RAISE A SUILEN アクリルバッジ Flower Garden ver.（新增 5 張）\n・MyGO!!!!! 9th LIVE「つなぎ目の向こうに」- 香港還想編 - 集換式馬口鐵圓形襟章（新增 5 張）\n・MyGO!!!!! 9th LIVE「つなぎ目の向こうに」- 香港還想編 - Q版港式奶茶角色刺繡襟章（新增 5 張）\n【功能調整】\n・支援雙面徽章：有背面或光線變化（レンチキュラー）的徽章，卡片左下角會標示「⟲ 正反面」或「✦ 2 種樣式」，點一下就能直接在卡片上切換另一面\n・在「☰ 表格」檢視點開詳細頁，點圖片即可翻面或切換角度；光線變化款在手機上按「📱 傾斜手機切換」，之後左右傾斜手機就會自動切換",
+      "ja": "【新規】\n・BanG Dream!　RAISE A SUILEN トレーディング缶バッジ Flower Garden ver.（10枚追加）\n・BanG Dream!　RAISE A SUILEN アクリルバッジ Flower Garden ver.（5枚追加）\n・MyGO!!!!! 9th LIVE「つなぎ目の向こうに」- 香港還想編 - トレーディング缶バッジ（5枚追加）\n・MyGO!!!!! 9th LIVE「つなぎ目の向こうに」- 香港還想編 - ミニキャラ 香港式ミルクティー 刺繍ワッペン（5枚追加）\n【機能調整】\n・両面バッジに対応しました。裏面やレンチキュラーの絵柄があるバッジは、カード左下に「⟲ 裏面あり」「✦ 2種の絵柄」と表示され、タップするとカード上で切り替えられます\n・「☰ リスト」表示から開く詳細画面では、画像タップで裏返し／角度切り替え。レンチキュラーはスマホで「📱 スマホを傾けて切り替え」をタップすると、左右に傾けるだけで切り替わります",
+      "en": "【New】\n・BanG Dream! RAISE A SUILEN Trading Can Badge Flower Garden ver. (10 added)\n・BanG Dream! RAISE A SUILEN Acrylic Badge Flower Garden ver. (5 added)\n・MyGO!!!!! 9th LIVE \"Beyond the Seam\" - Hong Kong Encore - Trading Can Badge (5 added)\n・MyGO!!!!! 9th LIVE \"Beyond the Seam\" - Hong Kong Encore - Mini Chara Hong Kong Milk Tea Embroidered Patch (5 added)\n【Feature Adjustments】\n・Double-sided badges are now supported: badges with a back side or a lenticular design show \"⟲ Front & back\" or \"✦ 2 looks\" at the bottom-left of the card — tap it to switch sides right on the card\n・In the detail view (opened from \"☰ List\" view), tap the image to flip it or switch angles; for lenticular badges on phones, tap \"📱 Tilt your phone to switch\", then just tilt left or right",
+      "ko": "【추가】\n・BanG Dream! RAISE A SUILEN 트레이딩 캔뱃지 Flower Garden ver. (10장 추가)\n・BanG Dream! RAISE A SUILEN 아크릴 뱃지 Flower Garden ver. (5장 추가)\n・MyGO!!!!! 9th LIVE「이음매 너머로」- 홍콩 환상편 - 트레이딩 캔뱃지 (5장 추가)\n・MyGO!!!!! 9th LIVE「이음매 너머로」- 홍콩 환상편 - 미니 캐릭터 홍콩 밀크티 자수 와펜 (5장 추가)\n【기능 조정】\n・양면 뱃지를 지원해요. 뒷면이나 렌티큘러 도안이 있는 뱃지는 카드 왼쪽 아래에 「⟲ 앞뒷면」「✦ 2가지 도안」이 표시되고, 탭하면 카드에서 바로 다른 면으로 전환돼요\n・「☰ 목록」 보기에서 여는 상세 화면에서는 이미지를 탭해 뒤집거나 각도를 바꿀 수 있고, 렌티큘러 뱃지는 휴대폰에서 「📱 휴대폰을 기울여 전환」을 탭하면 좌우로 기울이기만 해도 전환돼요"
+    }
+  },
+  {
     "date": "2026/12/10",
     "content": {
       "zh": "【新增】\n・BanG Dream!　トレーディング缶バッジ Ave Mujica Arcade ver.（新增 10 張）\n・BanG Dream!　トレーディング缶バッジ MyGO!!!!! Arcade ver.（新增 10 張）\n・BanG Dream!　ビッグ缶バッジ Arcade ver.（新增 10 張）\n・Morfonica LIVE「eleganza」　トレーディング缶バッジ（新增 10 張）\n【功能調整】\n（無）",
