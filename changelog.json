@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026/12/13",
+    "content": {
+      "zh": "【新增】\n・BanG Dream!10周年×WEGOコラボ（新增 7 張）\n・Bang Dream！ キャラクター缶バッジセット 戸山香澄／花園たえ／牛込りみ／山吹沙綾／市ヶ谷有咲（新增 10 張）\n・BanG Dream! ガルパ☆ピコ～大盛り～ トレーディング缶バッジ（新增 35 張）\n・AGF 2019 트레이딩 캔뱃지（新增 5 張）\n【功能調整】\n・每顆徽章都有自己的分享連結了：點開詳細頁或在圖鑑展開卡片，按「🔗 分享這顆」就能取得連結（手機會跳出分享選單，電腦會直接複製），朋友點開連結就會直接看到那顆徽章，不用再截圖",
+      "ja": "【新規】\n・BanG Dream!10周年×WEGOコラボ（7枚追加）\n・Bang Dream！ キャラクター缶バッジセット 戸山香澄／花園たえ／牛込りみ／山吹沙綾／市ヶ谷有咲（10枚追加）\n・BanG Dream! ガルパ☆ピコ～大盛り～ トレーディング缶バッジ（35枚追加）\n・AGF 2019 트레이딩 캔뱃지（5枚追加）\n【機能調整】\n・バッジごとに共有リンクができました。詳細画面や開いたカードで「🔗 このバッジを共有」を押すとリンクを取得でき（スマホは共有メニュー、PCはコピー）、リンクを開くとそのバッジがすぐ表示されます",
+      "en": "【New】\n・BanG Dream! 10th Anniversary × WEGO Collaboration (7 added)\n・BanG Dream! Character Can Badge Set: Kasumi Toyama / Tae Hanazono / Rimi Ushigome / Saaya Yamabuki / Arisa Ichigaya (10 added)\n・BanG Dream! GARUPA☆PICO ~OHMORI~ Trading Can Badge (35 added)\n・AGF 2019 Trading Can Badge (5 added)\n【Feature Adjustments】\n・Every badge now has its own share link: open its detail view or expand its card and tap \"🔗 Share this badge\" (phones open the share menu; computers copy the link). Opening the link takes you straight to that badge",
+      "ko": "【추가】\n・BanG Dream! 10주년×WEGO 콜라보 (7장 추가)\n・BanG Dream! 캐릭터 캔뱃지 세트 토야마카스미／하나조노타에／우시고메리미／야마부키사아야／이치가야아리사 (10장 추가)\n・BanG Dream! 가루파☆피코 ～오오모리～ 트레이딩 캔뱃지 (35장 추가)\n・AGF 2019 트레이딩 캔뱃지 (5장 추가)\n【기능 조정】\n・뱃지마다 공유 링크가 생겼어요. 상세 화면이나 펼친 카드에서 「🔗 이 뱃지 공유」를 누르면 링크를 받을 수 있고(휴대폰은 공유 메뉴, PC는 링크 복사), 링크를 열면 바로 그 뱃지가 표시돼요"
+    }
+  },
+  {
     "date": "2026/12/12",
     "content": {
       "zh": "【新增】\n・BanG Dream!　RAISE A SUILEN トレーディング缶バッジ Flower Garden ver.（新增 10 張）\n・BanG Dream!　RAISE A SUILEN アクリルバッジ Flower Garden ver.（新增 5 張）\n・MyGO!!!!! 9th LIVE「つなぎ目の向こうに」- 香港還想編 - 集換式馬口鐵圓形襟章（新增 5 張）\n・MyGO!!!!! 9th LIVE「つなぎ目の向こうに」- 香港還想編 - Q版港式奶茶角色刺繡襟章（新增 5 張）\n【功能調整】\n・支援雙面徽章：有背面或光線變化（レンチキュラー）的徽章，卡片左下角會標示「⟲ 正反面」或「✦ 2 種樣式」，點一下就能直接在卡片上切換另一面\n・在「☰ 表格」檢視點開詳細頁，點圖片即可翻面或切換角度；光線變化款在手機上按「📱 傾斜手機切換」，之後左右傾斜手機就會自動切換",
