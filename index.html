@@ -595,6 +595,11 @@ details.sidebar-section .filter-group{margin-top:0.35rem;}
 .expand-value{font-size:0.82rem;color:var(--text);line-height:1.4;}
 .expand-link{color:var(--accent);text-decoration:none;font-size:0.82rem;}
 .expand-link:hover{text-decoration:underline;}
+/* 單顆徽章分享連結(?id=編號) */
+.d-share-row{display:flex;justify-content:flex-end;margin-top:0.9rem;}
+.d-share-btn,.expand-share{font-family:inherit;font-size:0.8rem;font-weight:600;padding:0.4rem 0.85rem;border:1.5px solid var(--border);border-radius:8px;background:transparent;color:var(--accent);cursor:pointer;}
+.d-share-btn:hover,.expand-share:hover{border-color:var(--accent);}
+.expand-share{display:block;width:100%;margin-top:0.65rem;font-size:0.78rem;}
 [data-theme="dark"] .badge-card-expand{border-color:#2e2e2e;}
 [data-theme="dark"] .expand-value{color:var(--text);}
 
@@ -1051,6 +1056,8 @@ body.batch-mode .btn-batch-toggle{background:var(--accent);color:#fff;border-col
         <div class="detail-field" style="grid-column:1/-1"><label data-l-key="event">活動/商品</label><span id="d-event"></span></div>
       </div>
       <div class="detail-note" id="d-note" style="display:none"></div>
+      <!-- 單顆徽章分享連結 -->
+      <div class="d-share-row"><button type="button" class="d-share-btn" onclick="shareBadge(_detailBadgeId)"><span data-l-key="shareBadge">🔗 分享這顆</span></button></div>
       <!-- 改版補:在目前篩選結果內 ←→ 翻頁(原型驗收項) -->
       <div class="detail-nav" style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem;padding-top:0.75rem;border-top:1px solid var(--border);">
         <button id="d-prev" class="btn-view" onclick="navDetail(-1)">‹ <span data-l-key="prevBadge">上一個</span></button>
@@ -2092,6 +2099,7 @@ function renderGrid(list){
         ${b.type?`<div class="expand-field"><span class="expand-label">${L.type}</span><span class="expand-value">${getTypeName(b.type,currentLang)}</span></div>`:''}
         ${b.country?`<div class="expand-field"><span class="expand-label">${L.country}</span><span class="expand-value">${getCountryName(b.country,currentLang)}</span></div>`:''}
         ${b.note?`<div class="expand-field"><span class="expand-label">${L.note}</span><span class="expand-value">${b.note}</span></div>`:''}
+        <button type="button" class="expand-share" onclick="event.stopPropagation();shareBadge('${b.id}')">${L.shareBadge}</button>
       </div>
     </div>`;
   }).join('');
@@ -2176,6 +2184,7 @@ function openDetail(idx){
   }
   document.getElementById('detail-overlay').classList.add('active');
   if(typeof updateDetailNav==='function') updateDetailNav();
+  setDetailUrl(b.id); // 網址列同步成 ?id=編號(重新整理會回到這顆、也能直接複製網址)
 }
 
 let _detailBadgeId = null;
@@ -2191,7 +2200,31 @@ function _detailCol(){
 }
 
 function maybeClose(e){if(e.target===document.getElementById('detail-overlay'))closeDetail();}
-function closeDetail(){stopDetailTilt();document.getElementById('detail-overlay').classList.remove('active');}
+function closeDetail(){stopDetailTilt();document.getElementById('detail-overlay').classList.remove('active');setDetailUrl(null);}
+/* 單顆徽章分享連結:?id=編號 打開就跳出那顆的詳細資料卡 */
+function setDetailUrl(id){
+  try{
+    const u = new URL(location.href);
+    if(id == null){ if(!u.searchParams.has('id')) return; u.searchParams.delete('id'); }
+    else u.searchParams.set('id', id);
+    const qs = u.searchParams.toString();
+    history.replaceState(history.state, '', u.pathname + (qs ? '?' + qs : '') + u.hash);
+  }catch(e){}
+}
+async function shareBadge(id){
+  const b = _findBadge(id); if(!b) return;
+  const L = LANGS[currentLang] || LANGS['zh-TW'];
+  const url = SITE_URL + '?id=' + encodeURIComponent(b.id);
+  const name = getCharName(b.character, currentLang) || '';
+  const text = [`No.${String(b.id).padStart(4,'0')} ${name}`.trim(), b.event || ''].filter(Boolean).join('\n');
+  // 手機:叫出系統分享選單(LINE / Threads / Discord…);電腦:直接複製連結
+  if(navigator.share && window.matchMedia && matchMedia('(pointer:coarse)').matches){
+    try{ await navigator.share({ title: SITE_TITLE, text, url }); return; }
+    catch(e){ if(e && e.name === 'AbortError') return; }
+  }
+  try{ await navigator.clipboard.writeText(url); showToast(L.badgeLinkCopied); }
+  catch(e){ window.prompt(L.badgeLinkPrompt, url); }
+}
 /* 雙面徽章:詳細頁切換正面/背面(翻面)或兩種角度(淡入淡出);卡片只標角標,不在卡片上切換 */
 let _detailSide = 0, _tiltOn = false, _tiltState = 0;
 function setupDetailSides(b){
@@ -2530,7 +2563,8 @@ const LANGS = {
     noFilter:'請選擇篩選條件', noResult:'找不到符合的徽章',
     filterTip:'點選樂團,開始翻閱圖鑑', filterSub:'也可以用上方搜尋或左側進階篩選', moreBands:'更多 ▾', lessBands:'收合 ▴', tocCollected:'已蒐集',
     pillFilter:'篩選', pillUnit:'枚', sheetTitle:'進階篩選', sheetApply:'顯示 {n} 枚',
-    side2TagBack:'正反面', side2TagLenti:'2 種樣式', side2CardTip:'點這裡切換另一面', sideFront:'正面', sideBack:'背面', sideA:'角度 A', sideB:'角度 B',
+    side2TagBack:'正反面', side2TagLenti:'2 種樣式', side2CardTip:'點這裡切換另一面',
+    shareBadge:'🔗 分享這顆', badgeLinkCopied:'已複製這顆徽章的連結', badgeLinkPrompt:'複製這個連結：', badgeNotFound:'找不到這顆徽章（No.{id}）', sideFront:'正面', sideBack:'背面', sideA:'角度 A', sideB:'角度 B',
     side2HintBack:'點圖片翻面', side2HintLenti:'點圖片切換角度', tiltOff:'📱 傾斜手機切換', tiltOn:'📱 傾斜中（再點一下關閉）', tiltNA:'這台裝置不支援傾斜感應',
     prevBadge:'上一個', nextBadge:'下一個', cmdReset:'重置', optionsTitle:'顯示選項', tocOthers:'其他章節',
     reset:'重置所有篩選',
@@ -2578,7 +2612,8 @@ const LANGS = {
     noFilter:'フィルターを選択してください', noResult:'該当するバッジが見つかりません',
     filterTip:'バンドを選んで図鑑をめくろう', filterSub:'上の検索や左の詳細フィルターも使えます', moreBands:'もっと ▾', lessBands:'たたむ ▴', tocCollected:'収集済み',
     pillFilter:'絞り込み', pillUnit:'件', sheetTitle:'詳細フィルター', sheetApply:'{n}件を表示',
-    side2TagBack:'裏面あり', side2TagLenti:'2種の絵柄', side2CardTip:'タップでもう一方に切り替え', sideFront:'表', sideBack:'裏', sideA:'角度A', sideB:'角度B',
+    side2TagBack:'裏面あり', side2TagLenti:'2種の絵柄', side2CardTip:'タップでもう一方に切り替え',
+    shareBadge:'🔗 このバッジを共有', badgeLinkCopied:'このバッジのリンクをコピーしました', badgeLinkPrompt:'このリンクをコピーしてください：', badgeNotFound:'このバッジが見つかりません（No.{id}）', sideFront:'表', sideBack:'裏', sideA:'角度A', sideB:'角度B',
     side2HintBack:'画像をタップで裏返す', side2HintLenti:'画像をタップで角度を切り替え', tiltOff:'📱 スマホを傾けて切り替え', tiltOn:'📱 傾け中（もう一度タップで終了）', tiltNA:'この端末は傾きセンサーに対応していません',
     prevBadge:'前へ', nextBadge:'次へ', cmdReset:'リセット', optionsTitle:'表示オプション', tocOthers:'その他の章',
     reset:'フィルターをリセット',
@@ -2626,7 +2661,8 @@ const LANGS = {
     noFilter:'Please select a filter', noResult:'No badges found',
     filterTip:'Pick a band to start browsing', filterSub:'Or use the search box and side filters', moreBands:'More ▾', lessBands:'Less ▴', tocCollected:'collected',
     pillFilter:'Filter', pillUnit:'', sheetTitle:'Filters', sheetApply:'Show {n} badges',
-    side2TagBack:'Front & back', side2TagLenti:'2 looks', side2CardTip:'Tap to switch sides', sideFront:'Front', sideBack:'Back', sideA:'Angle A', sideB:'Angle B',
+    side2TagBack:'Front & back', side2TagLenti:'2 looks', side2CardTip:'Tap to switch sides',
+    shareBadge:'🔗 Share this badge', badgeLinkCopied:'Link to this badge copied', badgeLinkPrompt:'Copy this link:', badgeNotFound:'Badge not found (No.{id})', sideFront:'Front', sideBack:'Back', sideA:'Angle A', sideB:'Angle B',
     side2HintBack:'Tap the image to flip', side2HintLenti:'Tap the image to switch angle', tiltOff:'📱 Tilt your phone to switch', tiltOn:'📱 Tilting (tap again to stop)', tiltNA:'This device has no tilt sensor',
     prevBadge:'Prev', nextBadge:'Next', cmdReset:'Reset', optionsTitle:'Display options', tocOthers:'Other chapters',
     reset:'Reset All Filters',
@@ -2674,7 +2710,8 @@ const LANGS = {
     noFilter:'필터를 선택해 주세요', noResult:'해당하는 뱃지가 없습니다',
     filterTip:'밴드를 선택해 도감을 펼쳐보세요', filterSub:'상단 검색이나 좌측 상세 필터도 사용 가능', moreBands:'더 보기 ▾', lessBands:'접기 ▴', tocCollected:'수집',
     pillFilter:'필터', pillUnit:'개', sheetTitle:'상세 필터', sheetApply:'{n}개 표시',
-    side2TagBack:'앞뒷면', side2TagLenti:'2가지 도안', side2CardTip:'탭하여 다른 면으로 전환', sideFront:'앞면', sideBack:'뒷면', sideA:'각도 A', sideB:'각도 B',
+    side2TagBack:'앞뒷면', side2TagLenti:'2가지 도안', side2CardTip:'탭하여 다른 면으로 전환',
+    shareBadge:'🔗 이 뱃지 공유', badgeLinkCopied:'이 뱃지의 링크를 복사했습니다', badgeLinkPrompt:'이 링크를 복사하세요:', badgeNotFound:'뱃지를 찾을 수 없습니다 (No.{id})', sideFront:'앞면', sideBack:'뒷면', sideA:'각도 A', sideB:'각도 B',
     side2HintBack:'이미지를 탭하면 뒤집기', side2HintLenti:'이미지를 탭하면 각도 전환', tiltOff:'📱 휴대폰을 기울여 전환', tiltOn:'📱 기울이는 중 (다시 탭하면 종료)', tiltNA:'이 기기는 기울기 센서를 지원하지 않습니다',
     prevBadge:'이전', nextBadge:'다음', cmdReset:'초기화', optionsTitle:'표시 옵션', tocOthers:'기타 챕터',
     reset:'전체 필터 초기화',
@@ -4718,6 +4755,13 @@ function applyUrlParamsOnce(){
     if(band && selBands.has(band)) chip.classList.add('active');
   });
   applyFilters();
+  // 單顆徽章連結 ?id=編號 → 直接打開那顆的詳細資料卡
+  const _bid = new URLSearchParams(location.search).get('id');
+  if(_bid){
+    const i = all.findIndex(x => String(x.id) === String(_bid));
+    if(i >= 0) openDetail(i);
+    else { showToast((LANGS[currentLang] || LANGS['zh-TW']).badgeNotFound.replace('{id}', _bid)); setDetailUrl(null); }
+  }
 }
 
 // ─────────────────────────────────────────
