@@ -665,6 +665,19 @@ details.sidebar-section .filter-group{margin-top:0.35rem;}
 .changelog-fab{position:fixed;bottom:1.5rem;right:1.5rem;z-index:400;display:flex;flex-direction:column;align-items:flex-end;gap:0.5rem;}
 .changelog-fab-btn{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#ff6eb4,#c0005a);border:none;color:#fff;font-size:1.2rem;cursor:pointer;box-shadow:0 4px 16px #c0005a44;transition:transform 0.2s,box-shadow 0.2s;display:flex;align-items:center;justify-content:center;}
 .changelog-fab-btn:hover{transform:scale(1.1);box-shadow:0 6px 24px #c0005a66;}
+
+/* 回到頂部按鈕(往下捲才出現):電腦=公告鈕左邊;手機=左下角,與右下公告鈕對稱、避開中間的篩選 pill */
+.to-top-btn{position:fixed;bottom:calc(1.5rem + 2px);right:calc(1.5rem + 48px + 0.75rem);z-index:190;
+  width:44px;height:44px;border-radius:50%;border:none;padding:0;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,#ff6eb4,#c0005a);box-shadow:0 4px 16px #c0005a44;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;transform:translateY(10px);
+  transition:opacity 0.2s,transform 0.2s,visibility 0.2s,box-shadow 0.2s;}
+.to-top-btn.show{opacity:1;visibility:visible;transform:none;}
+.to-top-btn.show:hover{transform:scale(1.1);box-shadow:0 6px 24px #c0005a66;}
+.to-top-btn svg{width:22px;height:22px;}
+body.batch-mode .to-top-btn{display:none;}
+@media(max-width:800px){.to-top-btn{right:auto;left:1.5rem;}}
 .changelog-fab-modal{position:fixed;bottom:5.5rem;right:1.5rem;width:min(400px,92vw);background:var(--surface);border-radius:16px;box-shadow:0 8px 40px #0003;border:1px solid var(--border);overflow:hidden;display:none;flex-direction:column;max-height:70vh;z-index:399;}
 .changelog-fab-modal.open{display:flex;}
 .changelog-fab-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;}
@@ -2558,7 +2571,7 @@ function getCharName(charTW, lang) {
 const LANGS = {
   'zh-TW': {
     title:'BanG Dream! 徽章圖鑑', subtitle:' 徽章圖鑑',
-    search:'搜尋', searchPlaceholder:'角色、版本、活動/商品...', band:'樂團', backgroundBands:'🎬 重要背景樂團', independentProject:'✨ 獨立計畫', char:'角色', series:'版本/工藝', year:'發售年份', yearFull:'發售日期',
+    search:'搜尋', searchPlaceholder:'角色、版本、活動/商品...', toTop:'回到頂部', band:'樂團', backgroundBands:'🎬 重要背景樂團', independentProject:'✨ 獨立計畫', char:'角色', series:'版本/工藝', year:'發售年份', yearFull:'發售日期',
     event:'活動/商品', type:'類型', size:'尺寸', country:'販售/活動地', note:'備註',
     sortNew:'發售日期（新→舊）', sortOld:'發售日期（舊→新）', sortChar:'角色名稱',
     gridView:'圖鑑', tableView:'表格', download:'⬇ 下載圖檔',
@@ -2607,7 +2620,7 @@ const LANGS = {
   },
   'ja': {
     title:'BanG Dream! バッジ図鑑', subtitle:' バッジ図鑑',
-    search:'検索', searchPlaceholder:'キャラ、バージョン、イベント/商品...', band:'バンド', backgroundBands:'🎬 重要な背景バンド', independentProject:'✨ 独立プロジェクト', char:'キャラクター', series:'バージョン/工芸', year:'発売年', yearFull:'発売日',
+    search:'検索', searchPlaceholder:'キャラ、バージョン、イベント/商品...', toTop:'トップへ戻る', band:'バンド', backgroundBands:'🎬 重要な背景バンド', independentProject:'✨ 独立プロジェクト', char:'キャラクター', series:'バージョン/工芸', year:'発売年', yearFull:'発売日',
     event:'イベント/商品', type:'タイプ', size:'サイズ', country:'販売/イベント地', note:'備考',
     sortNew:'発売日（新→旧）', sortOld:'発売日（旧→新）', sortChar:'キャラクター名',
     gridView:'図鑑', tableView:'リスト', download:'⬇ ダウンロード',
@@ -2656,7 +2669,7 @@ const LANGS = {
   },
   'en': {
     title:'BanG Dream! Badge Encyclopedia', subtitle:' Badge Encyclopedia',
-    search:'Search', searchPlaceholder:'Character, version, event/product...', band:'Band', backgroundBands:'🎬 Background Bands', independentProject:'✨ Independent Project', char:'Character', series:'Version/Craft', year:'Release Year', yearFull:'Release Date',
+    search:'Search', searchPlaceholder:'Character, version, event/product...', toTop:'Back to top', band:'Band', backgroundBands:'🎬 Background Bands', independentProject:'✨ Independent Project', char:'Character', series:'Version/Craft', year:'Release Year', yearFull:'Release Date',
     event:'Event/Product', type:'Type', size:'Size', country:'Sales / Event Region', note:'Note',
     sortNew:'Release Date (New→Old)', sortOld:'Release Date (Old→New)', sortChar:'Character Name',
     gridView:'Gallery', tableView:'List', download:'⬇ Download',
@@ -2705,7 +2718,7 @@ const LANGS = {
   },
   'ko': {
     title:'BanG Dream! 뱃지 도감', subtitle:' 뱃지 도감',
-    search:'검색', searchPlaceholder:'캐릭터, 버전, 이벤트/상품...', band:'밴드', backgroundBands:'🎬 배경 밴드', independentProject:'✨ 독립 프로젝트', char:'캐릭터', series:'버전/공예', year:'발매 연도', yearFull:'발매일',
+    search:'검색', searchPlaceholder:'캐릭터, 버전, 이벤트/상품...', toTop:'맨 위로', band:'밴드', backgroundBands:'🎬 배경 밴드', independentProject:'✨ 독립 프로젝트', char:'캐릭터', series:'버전/공예', year:'발매 연도', yearFull:'발매일',
     event:'이벤트/상품', type:'유형', size:'크기', country:'판매/이벤트 지역', note:'비고',
     sortNew:'발매일 (최신→오래됨)', sortOld:'발매일 (오래됨→최신)', sortChar:'캐릭터명',
     gridView:'도감', tableView:'목록', download:'⬇ 다운로드',
@@ -2801,6 +2814,11 @@ function applyLang(){
   document.querySelectorAll('[data-l-placeholder]').forEach(el => {
     const key = el.getAttribute('data-l-placeholder');
     if(L[key]) el.setAttribute('placeholder', L[key]);
+  });
+  // [data-l-title] 機制:標 data-l-title="xxx" 就會自動換 title 與 aria-label(純圖示按鈕用)
+  document.querySelectorAll('[data-l-title]').forEach(el => {
+    const key = el.getAttribute('data-l-title');
+    if(L[key]){ el.setAttribute('title', L[key]); el.setAttribute('aria-label', L[key]); }
   });
   // 重置按鈕（兩個）
   document.querySelectorAll('[onclick="resetFilters()"]').forEach(btn=>{ if(L.reset) btn.textContent = L.reset; });
@@ -4309,6 +4327,27 @@ function imgsOpen(id){
     </div>
   </div>
 </div>
+
+<!-- 回到頂部按鈕 -->
+<button class="to-top-btn" id="to-top-btn" type="button" onclick="scrollToTop()" title="回到頂部" aria-label="回到頂部" data-l-title="toTop">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+</button>
+<script>
+// 回到頂部:往下捲超過約 1.5 個畫面高才顯示
+function scrollToTop(){
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'});
+}
+(function(){
+  const btn = document.getElementById('to-top-btn');
+  if(!btn) return;
+  let ticking = false;
+  function update(){ ticking = false; btn.classList.toggle('show', window.scrollY > window.innerHeight * 1.5); }
+  window.addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(update); } }, {passive:true});
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
 
 <div class="changelog-fab">
   <div class="changelog-fab-modal" id="changelog-fab-modal">
