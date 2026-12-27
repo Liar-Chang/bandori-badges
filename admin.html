@@ -1341,6 +1341,7 @@ async function saveBatch(){
       );
       imgQueuePrev = (pendingImageUploads[data.id] && pendingImageUploads[data.id].prev) || imgSnapshot(badges[idx]);
       badges[idx]={...badges[idx], ...cleanData, created_at: badges[idx].created_at||now, updated_at: now, image_updated_at: now};
+      clearNoimgOnUpload(badges[idx]);
       applyImageAddedAt(badges[idx], imageAddedAtBeforeReplace(imgQueuePrev));
       updated++;
     } else {
@@ -1765,7 +1766,18 @@ function imageAddedAtBeforeReplace(base){
   return (base && (base.image_added_at || base.image_updated_at)) || null;
 }
 function imgSnapshot(b){
-  return { ext: b.ext, image_updated_at: b.image_updated_at, image_added_at: b.image_added_at, updated_at: b.updated_at };
+  return { ext: b.ext, image_updated_at: b.image_updated_at, image_added_at: b.image_added_at, updated_at: b.updated_at, noimg: b.noimg };
+}
+// 有圖了就不用再「募集中」:上傳圖片時自動取消,不然前台會一直顯示募集中佔位圖(2026/12/27 Merry Closet 30 張)
+function clearNoimgOnUpload(b){ if(b.noimg) b.noimg = false; }
+// 同步前檢查:已經有圖、卻還標著「募集中」的,問過再一起取消
+function askClearNoimgWithImage(){
+  const hit = badges.filter(b=>b.noimg && b.image_updated_at);
+  if(!hit.length) return;
+  const list = hit.slice(0,10).map(b=>`#${b.id} ${b.character||''}`).join('、') + (hit.length>10 ? ` …等 ${hit.length} 筆` : '');
+  if(!confirm(`有 ${hit.length} 筆已經有圖，但還標著「無圖徵集（募集中）」，網站上會看不到圖：\n${list}\n\n要把「募集中」標記拿掉嗎？\n・確定：拿掉標記，網站會顯示圖片\n・取消：維持原樣，照常同步`)) return;
+  hit.forEach(clearNoimgOnUpload);
+  persist(); renderList();
 }
 function applyImageAddedAt(b, added){
   if(added) b.image_added_at = added; else delete b.image_added_at;
@@ -1794,6 +1806,7 @@ function processListImgChange(file, ri){
   b.ext = ext;
   b.image_updated_at = now;
   b.updated_at = now;
+  clearNoimgOnUpload(b);
   applyImageAddedAt(b, imageAddedAtBeforeReplace(prev));
   // 加入待推 GitHub 隊列
   pendingImageUploads[b.id] = { file, ext, prev };
@@ -1814,6 +1827,7 @@ function clearListImg(ri){
   b.image_updated_at = pending.prev.image_updated_at;
   applyImageAddedAt(b, pending.prev.image_added_at);
   b.updated_at = pending.prev.updated_at;
+  if(pending.prev.noimg) b.noimg = pending.prev.noimg;
   persist();
   renderList();
   updateSyncButtonLabel();
@@ -2230,6 +2244,7 @@ function onModalImgSelect(e){
   if(!file) return;
   modalImgChanged=true; // 使用者主動換過圖,saveSingle 會寫 image_updated_at
   modalImgFile=file;    // 暫存 File 物件,saveSingle 時送進 pendingImageUploads
+  document.getElementById('f-noimg').checked=false; // 有圖了,自動取消「募集中」
   if(modalImgObjectUrl) URL.revokeObjectURL(modalImgObjectUrl);
   modalImgObjectUrl = URL.createObjectURL(file);
   const t = document.getElementById('modal-thumb');
@@ -3164,6 +3179,8 @@ async function syncToGitHub(){
     if(confirm('尚未設定 GitHub Token，是否現在設定？')) editGitHub();
     return;
   }
+
+  askClearNoimgWithImage();
 
   const btn = document.querySelector('[onclick="syncToGitHub()"]');
   const origText = btn.textContent;
