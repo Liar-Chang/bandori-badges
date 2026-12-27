@@ -196448,18 +196448,20 @@
     "band": "Hello, Happy World!",
     "character": "弦卷心",
     "series": "グリッター",
-    "year": "",
-    "event": "BanG Dream! ガールズバンドパーティ! バースデーボックス",
+    "year": "2021年9年25日",
+    "event": "BanG Dream! ガールズバンドパーティ! バースデーボックス 弦巻こころ",
     "short_event": "バースデーボックス",
     "type": "角色本身",
     "size": "56mm圓形",
     "country": "日本",
-    "url": "",
+    "url": "https://www.animate-onlineshop.jp/pn/%E3%80%90%E3%82%B0%E3%83%83%E3%82%BA-%E3%82%BB%E3%83%83%E3%83%88%E3%82%82%E3%81%AE%E3%80%91BanG+Dream%21+%E3%82%AC%E3%83%BC%E3%83%AB%E3%82%BA%E3%83%90%E3%83%B3%E3%83%89%E3%83%91%E3%83%BC%E3%83%86%E3%82%A3%21+%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+%E5%BC%A6%E5%B7%BB%E3%81%93%E3%81%93%E3%82%8D/pd/1976928/",
     "note": "Animate的連結要使用VPN登入",
     "admin_note": "",
     "is_lottery": false,
+    "noimg": false,
     "created_at": "2026-12-26T15:58:00.032Z",
-    "updated_at": "2026-12-26T15:58:00.032Z"
+    "updated_at": "2026-12-27T13:55:44.027Z",
+    "image_updated_at": "2026-12-27T13:55:44.027Z"
   },
   {
     "id": "10402",
@@ -196478,7 +196480,8 @@
     "admin_note": "",
     "is_lottery": false,
     "created_at": "2026-12-26T15:58:00.032Z",
-    "updated_at": "2026-12-26T15:58:00.032Z"
+    "updated_at": "2026-12-27T13:55:44.027Z",
+    "image_updated_at": "2026-12-27T13:55:44.027Z"
   },
   {
     "id": "10403",
@@ -196486,18 +196489,20 @@
     "band": "Hello, Happy World!",
     "character": "北澤育美",
     "series": "グリッター",
-    "year": "",
-    "event": "BanG Dream! ガールズバンドパーティ! バースデーボックス",
+    "year": "2021年8月",
+    "event": "BanG Dream! ガールズバンドパーティ! バースデーボックス 北沢はぐみ",
     "short_event": "バースデーボックス",
     "type": "角色本身",
     "size": "56mm圓形",
     "country": "日本",
-    "url": "",
-    "note": "Animate的連結要使用VPN登入",
+    "url": "https://www.animate-onlineshop.jp/pn/%E3%80%90%E3%82%B0%E3%83%83%E3%82%BA-%E3%82%BB%E3%83%83%E3%83%88%E3%82%82%E3%81%AE%E3%80%91BanG+Dream%21+%E3%82%AC%E3%83%BC%E3%83%AB%E3%82%BA%E3%83%90%E3%83%B3%E3%83%89%E3%83%91%E3%83%BC%E3%83%86%E3%82%A3%21+%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+%E5%8C%97%E6%B2%A2%E3%81%AF%E3%81%90%E3%81%BF/pd/1963764/",
+    "note": "1.Animate的連結要使用VPN登入 2.用AI重製徽章圖樣",
     "admin_note": "",
     "is_lottery": false,
+    "noimg": false,
     "created_at": "2026-12-26T15:58:00.032Z",
-    "updated_at": "2026-12-26T15:58:00.032Z"
+    "updated_at": "2026-12-27T13:55:44.027Z",
+    "image_updated_at": "2026-12-27T13:55:44.027Z"
   },
   {
     "id": "10404",
@@ -196516,7 +196521,8 @@
     "admin_note": "",
     "is_lottery": false,
     "created_at": "2026-12-26T15:58:00.032Z",
-    "updated_at": "2026-12-26T15:58:00.032Z"
+    "updated_at": "2026-12-27T13:55:44.027Z",
+    "image_updated_at": "2026-12-27T13:55:44.027Z"
   },
   {
     "id": "10405",
@@ -196535,7 +196541,8 @@
     "admin_note": "",
     "is_lottery": false,
     "created_at": "2026-12-26T15:58:00.032Z",
-    "updated_at": "2026-12-26T15:58:00.032Z"
+    "updated_at": "2026-12-27T13:55:44.027Z",
+    "image_updated_at": "2026-12-27T13:55:44.027Z"
   },
   {
     "id": "10406",
