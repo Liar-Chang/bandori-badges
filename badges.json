@@ -196041,11 +196041,13 @@
     "size": "56mm圓形",
     "country": "日本",
     "url": "https://www.animate-onlineshop.jp/pn/%E3%80%90%E3%82%B0%E3%83%83%E3%82%BA-%E3%82%BB%E3%83%83%E3%83%88%E3%82%82%E3%81%AE%E3%80%91BanG+Dream%21+%E3%82%AC%E3%83%BC%E3%83%AB%E3%82%BA%E3%83%90%E3%83%B3%E3%83%89%E3%83%91%E3%83%BC%E3%83%86%E3%82%A3%21+%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+%E6%88%B8%E5%B1%B1%E9%A6%99%E6%BE%84/pd/1963762/",
-    "note": "",
+    "note": "1.Animate的連結要使用VPN登入 2.用AI重製徽章圖樣",
     "admin_note": "",
     "is_lottery": false,
+    "noimg": false,
     "created_at": "2026-12-26T15:30:41.209Z",
-    "updated_at": "2026-12-26T15:30:41.209Z"
+    "updated_at": "2026-12-27T10:05:07.320Z",
+    "image_updated_at": "2026-12-27T10:05:07.320Z"
   },
   {
     "id": "10382",
@@ -196060,11 +196062,13 @@
     "size": "56mm圓形",
     "country": "日本",
     "url": "https://www.animate-onlineshop.jp/pn/%E3%80%90%E3%82%B0%E3%83%83%E3%82%BA-%E3%82%BB%E3%83%83%E3%83%88%E3%82%82%E3%81%AE%E3%80%91BanG+Dream%21+%E3%82%AC%E3%83%BC%E3%83%AB%E3%82%BA%E3%83%90%E3%83%B3%E3%83%89%E3%83%91%E3%83%BC%E3%83%86%E3%82%A3%EF%BC%81+%E3%83%90%E3%83%BC%E3%82%B9%E3%83%87%E3%83%BC%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9+%E8%8A%B1%E5%9C%92%E3%81%9F%E3%81%88/pd/2026845/",
-    "note": "",
+    "note": "Animate的連結要使用VPN登入",
     "admin_note": "",
     "is_lottery": false,
+    "noimg": false,
     "created_at": "2026-12-26T15:34:30.914Z",
-    "updated_at": "2026-12-26T15:34:30.914Z"
+    "updated_at": "2026-12-27T10:08:40.990Z",
+    "image_updated_at": "2026-12-27T10:08:09.427Z"
   },
   {
     "id": "10383",
@@ -196083,7 +196087,8 @@
     "admin_note": "",
     "is_lottery": false,
     "created_at": "2026-12-26T15:36:48.638Z",
-    "updated_at": "2026-12-26T15:36:48.638Z"
+    "updated_at": "2026-12-27T10:08:09.427Z",
+    "image_updated_at": "2026-12-27T10:08:09.427Z"
   },
   {
     "id": "10384",
@@ -196102,7 +196107,8 @@
     "admin_note": "",
     "is_lottery": false,
     "created_at": "2026-12-26T15:38:01.267Z",
-    "updated_at": "2026-12-26T15:38:01.267Z"
+    "updated_at": "2026-12-27T10:08:09.427Z",
+    "image_updated_at": "2026-12-27T10:08:09.427Z"
   },
   {
     "id": "10385",
@@ -196121,7 +196127,8 @@
     "admin_note": "",
     "is_lottery": false,
     "created_at": "2026-12-26T15:41:46.647Z",
-    "updated_at": "2026-12-26T15:41:46.647Z"
+    "updated_at": "2026-12-27T10:08:09.427Z",
+    "image_updated_at": "2026-12-27T10:08:09.427Z"
   },
   {
     "id": "10386",
