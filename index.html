@@ -1254,11 +1254,22 @@ function _maybeRefreshHideNoImg(){
   _noImgRefreshTimer = setTimeout(()=>{ applyFilters(); }, 250);
 }
 
+// 每次打開都先問有沒有新的徽章資料:沒更新只回一個很小的回應(不重新下載),有更新才下載。
+// 不然瀏覽器會直接用暫存的舊資料最多 10 分鐘(2026/12/28:後台同步完,圖鑑還看到舊的)。
+// 斷線或伺服器出錯時,改用瀏覽器暫存的那份,不會變成空白。
+async function fetchBadges(){
+  try{
+    const r=await fetch('badges.json',{cache:'no-cache'});
+    if(r.ok) return await r.json();
+  }catch(e){}
+  const r=await fetch('badges.json',{cache:'force-cache'});
+  if(!r.ok) throw 0;
+  return await r.json();
+}
+
 async function init(){
   try{
-    const r=await fetch('badges.json');
-    if(!r.ok) throw 0;
-    all=await r.json();
+    all=await fetchBadges();
   } catch {
     all=[
       {id:"001",ext:"jpg",band:"Poppin'Party",character:"戸山香澄",series:"Ani-Art",year:"2022",event:"BanG Dream! 9th Live",note:""},
