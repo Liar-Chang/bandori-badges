@@ -197846,5 +197846,25 @@
     "created_at": "2027-01-01T11:35:49.598Z",
     "updated_at": "2027-01-01T11:35:49.598Z",
     "image_updated_at": "2027-01-01T11:35:49.598Z"
+  },
+  {
+    "id": "10264",
+    "ext": "png",
+    "band": "Poppin'Party",
+    "character": "",
+    "series": "ワッペン",
+    "year": "2019年5月18日",
+    "event": "BanG Dream! ガールズバンドパーティ！ ワッペンバッジ Poppin'Party",
+    "type": "樂團相關",
+    "size": "刺繡布章",
+    "country": "日本",
+    "url": "https://bang-dream.com/popi_sp/",
+    "note": "サイズ 約H84mm×W80mm",
+    "admin_note": "",
+    "is_lottery": false,
+    "short_event": "ワッペンバッジ Poppin'Party",
+    "created_at": "2027-01-01T12:16:43.475Z",
+    "updated_at": "2027-01-01T12:16:43.475Z",
+    "image_updated_at": "2027-01-01T12:16:43.475Z"
   }
 ]
