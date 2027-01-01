@@ -1831,7 +1831,7 @@ updateNumPreview();
         title="摺疊上方設定,給列表更多空間">▲ 摺疊設定</button>
       <button id="batch-select-mode-btn" onclick="toggleBatchSelectMode()"
         style="font-family:inherit;font-size:0.72rem;padding:0.4rem 0.75rem;border-radius:5px;background:var(--surface2);border:1.5px solid var(--accent2);color:var(--accent2);cursor:pointer;font-weight:600;"
-        title="切到選取模式 — 拖曳框選或點圓選取多項,批次修改數據">✋ 選取模式</button>
+        title="切到選取模式 — 拖曳框選或點選多項,可整組複製、移動、批次修改數據">✋ 選取模式</button>
       <button class="close" onclick="closeBatchMode()">✕</button>
     </div>
     <div class="batch-body">
@@ -1940,6 +1940,11 @@ updateNumPreview();
             <input type="number" id="batch-bulk-value" placeholder="值" style="font-family:'Space Mono',monospace;font-size:0.72rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);padding:0.3rem;width:100%;"/>
             <button onclick="applyBatchBulkEdit()" style="font-family:inherit;font-size:0.72rem;padding:0.3rem 0.65rem;border-radius:4px;background:var(--accent2);border:none;color:#fff;cursor:pointer;font-weight:600;">套用</button>
           </div>
+          <div style="display:flex;gap:0.35rem;">
+            <button id="batch-dup-btn" onclick="batchDuplicateSelection()" title="複製選取的框，貼在旁邊（也可以用 Ctrl+C、Ctrl+V）" style="flex:1;font-family:inherit;font-size:0.76rem;padding:0.45rem 0.6rem;border-radius:5px;background:var(--accent);border:none;color:#fff;cursor:pointer;font-weight:700;">📋 複製選取的框</button>
+            <button onclick="batchDeleteSelection()" title="刪除選取的框（也可以按 Delete）" style="font-family:inherit;font-size:0.72rem;padding:0.45rem 0.6rem;border-radius:5px;background:var(--surface2);border:1px solid var(--border);color:var(--text);cursor:pointer;">🗑 刪除</button>
+          </div>
+          <div id="batch-dup-status" style="font-size:0.68rem;line-height:1.5;color:var(--text);">拖曳橘色的框可以整組移動，方向鍵微調 1px（加 Shift 為 10px）</div>
         </div>
         <div class="batch-list-wrap">
           <div class="batch-list-head">
@@ -2097,6 +2102,95 @@ function _batchApplyMarquee(addMode){
   renderBatchCanvas();
   renderBatchList();
 }
+// ── 整組複製 / 貼上 / 移動 / 刪除(選取模式) ──
+// 記的是框「物件本身」而不是編號,中途拖曳排序或刪除其他框也不會對錯
+let _batchClip = null;      // Ctrl+C 複製的那組框
+let _batchDup = null;       // 最近一次貼上:{clip, src, dst};再貼一次就沿用 src→dst 的距離
+let _batchGroupDrag = null; // 整組拖曳中:{x, y, items:[{c,cx,cy}]}
+function batchDupStatus(msg){ const el = document.getElementById('batch-dup-status'); if(el) el.textContent = msg; }
+function _batchSelectedCrops(){ return [..._batchSelectedSet].sort((a, b) => a - b).map(i => batchCrops[i]).filter(Boolean); }
+function _batchSameGroup(a, b){ return !!a && !!b && a.length === b.length && a.every(c => b.includes(c)); }
+function _batchAllInside(items, dx, dy){ // 中心點都還在圖片內
+  const cv = document.getElementById('batch-canvas');
+  return items.every(c => c.cx+dx >= 0 && c.cx+dx <= cv.width && c.cy+dy >= 0 && c.cy+dy <= cv.height);
+}
+// 第一次貼上的位置:橫排往下、直排或單一個往右,間距沿用框與框之間的間距
+function _batchGuessOffset(items){
+  const x1 = Math.min(...items.map(c => c.cx-c.hw)), x2 = Math.max(...items.map(c => c.cx+c.hw));
+  const y1 = Math.min(...items.map(c => c.cy-c.hh)), y2 = Math.max(...items.map(c => c.cy+c.hh));
+  const gapOf = (p, h) => {
+    const s = [...items].sort((a, b) => a[p]-b[p]); const g = [];
+    for(let i = 1; i < s.length; i++){ const d = (s[i][p]-s[i][h]) - (s[i-1][p]+s[i-1][h]); if(d >= 0) g.push(d); }
+    return g.length ? Math.min(...g) : 10;
+  };
+  const down = [0, Math.round(y2-y1+gapOf('cx','hw'))], right = [Math.round(x2-x1+gapOf('cy','hh')), 0];
+  const order = (items.length > 1 && x2-x1 >= y2-y1) ? [down, right] : [right, down];
+  return order.find(o => _batchAllInside(items, o[0], o[1])) || [20, 20];
+}
+function _batchPasteGroup(clip, src, dx, dy, repeated){
+  if(repeated && !_batchAllInside(src, dx, dy)){ batchDupStatus('再貼就超出圖片了，沒有貼上。'); return; }
+  const dst = src.map(c => ({...c, cx: c.cx+dx, cy: c.cy+dy}));
+  const start = batchCrops.length;
+  batchCrops.push(...dst);
+  _batchDup = {clip, src, dst};
+  _batchSelectedSet = new Set(dst.map((_, i) => start+i));
+  _batchLastClickedIdx = batchCrops.length-1;
+  updateBatchBulkBar(); renderBatchCanvas(); renderBatchList();
+  batchDupStatus(repeated
+    ? '已照同樣間距貼上 '+dst.length+' 個。要再一組就再按一次。'
+    : '已貼上 '+dst.length+' 個。把橘框拖到定位後再按一次，下一組會照同樣間距排好。');
+}
+function _batchDupOffset(){ return [_batchDup.dst[0].cx-_batchDup.src[0].cx, _batchDup.dst[0].cy-_batchDup.src[0].cy]; }
+function batchDuplicateSelection(){ // 按鈕:複製+貼上一次完成
+  const src = _batchSelectedCrops();
+  if(!src.length) return;
+  _batchClip = src;
+  const again = _batchDup && _batchSameGroup(src, _batchDup.dst);
+  const o = again ? _batchDupOffset() : _batchGuessOffset(src);
+  _batchPasteGroup(src, again ? _batchDup.dst : src, o[0], o[1], again);
+}
+function batchCopySelection(){ // Ctrl+C
+  const src = _batchSelectedCrops();
+  if(!src.length) return;
+  _batchClip = src;
+  batchDupStatus('已複製 '+src.length+' 個框，按 Ctrl+V 貼上。');
+}
+function batchPasteClipboard(){ // Ctrl+V
+  if(!_batchClip) return;
+  const alive = g => g.every(c => batchCrops.includes(c));
+  if(_batchDup && (_batchDup.clip === _batchClip || _batchSameGroup(_batchClip, _batchDup.dst))){
+    const o = _batchDupOffset();
+    _batchPasteGroup(_batchClip, alive(_batchDup.dst) ? _batchDup.dst : _batchDup.src, o[0], o[1], true);
+  } else {
+    const o = _batchGuessOffset(_batchClip);
+    _batchPasteGroup(_batchClip, _batchClip, o[0], o[1], false);
+  }
+}
+function batchDeleteSelection(){
+  const n = _batchSelectedSet.size;
+  if(!n || !confirm('確定刪除選取的 '+n+' 個框?')) return;
+  batchCrops = batchCrops.filter((_, i) => !_batchSelectedSet.has(i));
+  _batchSelectedSet.clear();
+  _batchLastClickedIdx = -1; batchSelectedIdx = -1;
+  hideBatchHoverPreview();
+  updateBatchBulkBar(); renderBatchCanvas(); renderBatchList();
+}
+document.addEventListener('keydown', e => {
+  if(!_batchSelectMode || !document.getElementById('batch-overlay').classList.contains('open')) return;
+  const a = document.activeElement;
+  if(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return; // 正在打字就不攔
+  const k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
+  const arrow = {arrowleft:[-1,0], arrowright:[1,0], arrowup:[0,-1], arrowdown:[0,1]}[k];
+  if(ctrl && k === 'c' && _batchSelectedSet.size){ e.preventDefault(); batchCopySelection(); }
+  else if(ctrl && k === 'v' && _batchClip){ e.preventDefault(); batchPasteClipboard(); }
+  else if(k === 'delete' && _batchSelectedSet.size){ e.preventDefault(); batchDeleteSelection(); }
+  else if(arrow && !ctrl && _batchSelectedSet.size){
+    e.preventDefault();
+    const step = e.shiftKey ? 10 : 1;
+    _batchSelectedCrops().forEach(c => { c.cx += arrow[0]*step; c.cy += arrow[1]*step; });
+    renderBatchCanvas(); renderBatchList();
+  }
+});
 // 套用批次編輯
 function applyBatchBulkEdit(){
   if(_batchSelectedSet.size === 0){ alert('請先框選或點選至少一個項目'); return; }
@@ -2431,6 +2525,8 @@ function batchMouseToImageCoords(e){
 }
 function onBatchCanvasMouseDown(e){
   e.preventDefault();
+  // preventDefault 會讓輸入框留著焦點,快捷鍵就會打進輸入框裡 → 點圖片時先離開輸入框
+  if(document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   const pos = batchMouseToImageCoords(e);
   batchMouse.down = true;
   batchMouse.isDragging = false;
@@ -2443,6 +2539,9 @@ function onBatchCanvasMouseDown(e){
       // 點到 crop:記錄起點,mouseup 時若沒拖動才當 toggle
       batchMouse.panStartClientX = e.clientX;
       batchMouse.panStartClientY = e.clientY;
+      // 點在已選取的框上:準備整組拖曳
+      _batchGroupDrag = _batchSelectedSet.has(batchMouse.dragIdx)
+        ? { x: pos.x, y: pos.y, items: _batchSelectedCrops().map(c => ({c, cx: c.cx, cy: c.cy})) } : null;
     } else {
       // 空白處:啟動 marquee
       _batchMarquee = { x1: pos.x, y1: pos.y, x2: pos.x, y2: pos.y };
@@ -2474,7 +2573,7 @@ function onBatchCanvasMouseMove(e){
   if(!batchMouse.down){
     const pos = batchMouseToImageCoords(e);
     const hit = batchHitTest(pos.x, pos.y);
-    document.getElementById('batch-canvas').style.cursor = hit >= 0 ? (_batchSelectMode ? 'pointer' : 'grab') : 'crosshair';
+    document.getElementById('batch-canvas').style.cursor = hit >= 0 ? (_batchSelectMode ? (_batchSelectedSet.has(hit) ? 'move' : 'pointer') : 'grab') : 'crosshair';
     return;
   }
   const pos = batchMouseToImageCoords(e);
@@ -2482,6 +2581,21 @@ function onBatchCanvasMouseMove(e){
   if(_batchSelectMode && _batchMarquee){
     _batchMarquee.x2 = pos.x;
     _batchMarquee.y2 = pos.y;
+    renderBatchCanvas();
+    return;
+  }
+  // ─── 選取模式:拖已選取的框 = 整組移動;拖沒選的框不動作 ───
+  if(_batchSelectMode){
+    if(!_batchGroupDrag) return;
+    const far = Math.hypot(e.clientX - batchMouse.panStartClientX, e.clientY - batchMouse.panStartClientY);
+    if(!batchMouse.isDragging && far < 5) return;
+    batchMouse.isDragging = true;
+    let dx = Math.round(pos.x - _batchGroupDrag.x), dy = Math.round(pos.y - _batchGroupDrag.y);
+    const snap = 6 / batchZoom; // 幾乎只往一個方向拖時,另一個方向鎖住不偏
+    if(Math.abs(dx) < snap) dx = 0;
+    if(Math.abs(dy) < snap) dy = 0;
+    _batchGroupDrag.items.forEach(g => { g.c.cx = g.cx + dx; g.c.cy = g.cy + dy; });
+    document.getElementById('batch-canvas').style.cursor = 'grabbing';
     renderBatchCanvas();
     return;
   }
@@ -2521,6 +2635,8 @@ function onBatchCanvasMouseUp(e){
     if(_batchMarquee){
       // 結束 marquee:套用選取(加入,不覆蓋)
       _batchApplyMarquee(true);
+    } else if(_batchGroupDrag && batchMouse.isDragging){
+      renderBatchList(); // 整組移動完 → 更新清單
     } else if(batchMouse.dragIdx >= 0){
       // 點到圓但沒拖動 → toggle 選取
       const dx = e.clientX - batchMouse.panStartClientX;
@@ -2530,6 +2646,7 @@ function onBatchCanvasMouseUp(e){
         handleBatchSelectionClick(batchMouse.dragIdx, e.shiftKey);
       }
     }
+    _batchGroupDrag = null;
     batchMouse.down = false;
     batchMouse.isDragging = false;
     batchMouse.dragIdx = -1;
@@ -2934,6 +3051,7 @@ function removeBatchCrop(idx){
 function clearAllBatchCrops(){
   if(batchCrops.length && !confirm('確定清除所有裁切點?')) return;
   batchCrops = [];
+  _batchClip = null; _batchDup = null;
   _batchAutoSnapshot = [];
   _batchSelectedSet.clear();
   updateBatchBulkBar();
