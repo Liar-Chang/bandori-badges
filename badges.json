@@ -197866,5 +197866,25 @@
     "created_at": "2027-01-01T12:16:43.475Z",
     "updated_at": "2027-01-01T12:16:43.475Z",
     "image_updated_at": "2027-01-01T12:16:43.475Z"
+  },
+  {
+    "id": "10265",
+    "ext": "png",
+    "band": "Afterglow",
+    "character": "",
+    "series": "S席特製グッズ",
+    "year": "2020年2月2日",
+    "event": "Afterglowスペシャルイベント　いつも通りの放課後デイズ",
+    "type": "樂團相關",
+    "size": "54mm圓形",
+    "country": "日本",
+    "url": "https://bang-dream.com/events/afterglow-sp/",
+    "note": "",
+    "admin_note": "",
+    "is_lottery": false,
+    "short_event": "Afterglowスペシャルイベント　いつも通りの放課後デイズ",
+    "created_at": "2027-01-01T12:28:56.549Z",
+    "updated_at": "2027-01-01T12:28:56.549Z",
+    "image_updated_at": "2027-01-01T12:28:56.549Z"
   }
 ]
