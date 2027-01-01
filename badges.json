@@ -198206,5 +198206,25 @@
     "created_at": "2027-01-01T14:37:06.610Z",
     "updated_at": "2027-01-01T14:37:06.610Z",
     "image_updated_at": "2027-01-01T14:37:06.610Z"
+  },
+  {
+    "id": "10308",
+    "ext": "png",
+    "band": "RAISE A SUILEN",
+    "character": "",
+    "series": "ワッペン",
+    "year": "2021年2月5日",
+    "event": "BUSHIROAD ROCK FESTIVAL 2021 ワッペンバッジ RAISE A SUILEN",
+    "type": "樂團相關",
+    "size": "刺繡布章",
+    "country": "日本",
+    "url": "https://bang-dream.com/events/ras-tour2021/",
+    "note": "1.〈サイズ〉約H90×W90mm 2.活動原訂 2021/2/6–7，後延期未舉辦。發售日依同款燐舞曲版（https://d4dj-pj.com/goods/162）的期間限定通販推定，通販期間 2021/2/5–2/28 見 https://bang-dream.com/news/1134/。連結為 2021/6/30 巡演大阪場再販的商品表。",
+    "admin_note": "",
+    "is_lottery": false,
+    "short_event": "ワッペンバッジ RAISE A SUILEN",
+    "created_at": "2027-01-01T15:47:14.945Z",
+    "updated_at": "2027-01-01T15:47:14.945Z",
+    "image_updated_at": "2027-01-01T15:47:14.945Z"
   }
 ]
